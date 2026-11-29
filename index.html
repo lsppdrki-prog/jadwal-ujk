@@ -111,59 +111,62 @@
 </head>
 <body class="bg-motion-grid bg-[#0B1120] text-[#F8FAFC] font-sans antialiased selection:bg-[#38BDF8] selection:text-[#0B1120] overflow-x-hidden relative">
 
-    <!-- Wrapper Utama Layar Penuh (Optimal untuk Google TV / Android TV) -->
+    <!-- Wrapper Utama Layar Penuh (Optimal untuk Google TV / Android TV & Mobile) -->
     <div class="relative z-10 min-h-screen flex flex-col justify-between bg-[#0B1120]">
 
         <!-- HEADER UTAMA (Deep Midnight & Royal Navy) -->
-        <header id="main-header" class="relative overflow-hidden bg-[#111827] border-b-2 border-[#1E3A8A] px-4 sm:px-6 lg:px-8 py-3.5 shadow-[0_8px_28px_rgba(2,6,23,0.65)] shrink-0">
-            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <header id="main-header" class="relative overflow-hidden bg-[#111827] border-b-2 border-[#1E3A8A] px-3.5 sm:px-6 lg:px-8 py-3 sm:py-3.5 shadow-[0_8px_28px_rgba(2,6,23,0.65)] shrink-0">
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 sm:gap-3">
 
                 <!-- Kiri: Identitas Lembaga & Judul Board -->
-                <div class="flex items-center gap-3.5 min-w-0">
-                    <div id="header-icon-box" title="LSP Ratu Kompetensi Indonesia" class="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-b from-[#F8FAFC] via-[#E2E8F0] to-[#CBD5E1] flex items-center justify-center shadow-[0_4px_16px_rgba(56,189,248,0.22)] shrink-0 border-2 border-[#38BDF8] overflow-hidden">
+                <div class="flex items-center gap-3 sm:gap-3.5 min-w-0">
+                    <div id="header-icon-box" title="LSP Pekerja Domestik Ratu Kompetensi Indonesia" class="relative w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-b from-[#F8FAFC] via-[#E2E8F0] to-[#CBD5E1] flex items-center justify-center shadow-[0_4px_16px_rgba(56,189,248,0.22)] shrink-0 border-2 border-[#38BDF8] overflow-hidden">
                         <div id="logo-3d-canvas-container" class="w-full h-full"></div>
                     </div>
                     <div class="min-w-0">
-                        <div class="flex flex-wrap items-center gap-2 mb-0.5">
-                            <span id="header-badge-text" class="px-2.5 py-0.5 rounded-md bg-[#1E3A8A] text-[#EFF6FF] border border-[#3B82F6]/50 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider">
-                                LSP RATU KOMPETENSI INDONESIA
+                        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-0.5">
+                            <span id="header-badge-text" class="px-2 sm:px-2.5 py-0.5 rounded-md bg-[#1E3A8A] text-[#EFF6FF] border border-[#3B82F6]/50 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider truncate max-w-[230px] sm:max-w-none">
+                                LSP PEKERJA DOMESTIK RATU KOMPETENSI INDONESIA
                             </span>
-                            <span id="connection-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#1E293B] border border-[#334155] text-[11px] sm:text-xs font-bold text-[#E2E8F0]">
+                            <span id="connection-status-pill" class="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-0.5 rounded-md bg-[#1E293B] border border-[#334155] text-[10px] sm:text-xs font-bold text-[#E2E8F0]">
                                 <span id="connection-dot" class="w-2 h-2 rounded-full bg-[#38BDF8]"></span>
                                 <span id="connection-label">Mode Siap Pakai</span>
                             </span>
                         </div>
-                        <h1 id="header-main-title" class="text-lg sm:text-2xl lg:text-3xl font-black tracking-tight text-[#F8FAFC] truncate">
+                        <h1 id="header-main-title" class="text-base sm:text-2xl lg:text-3xl font-black tracking-tight text-[#F8FAFC] truncate">
                             JADWAL UJK LSP RATU KOMPETENSI INDONESIA
                         </h1>
-                        <p id="header-subtitle" class="text-xs sm:text-sm font-semibold text-[#94A3B8] truncate">
-                            LSP Ratu Kompetensi Indonesia • Informasi Pelaksanaan Asesmen Real-Time
+                        <p id="header-subtitle" class="text-[11px] sm:text-sm font-semibold text-[#94A3B8] truncate">
+                            LSP Pekerja Domestik Ratu Kompetensi Indonesia • Informasi Pelaksanaan Asesmen Real-Time
                         </p>
                     </div>
                 </div>
 
-                <!-- Kanan: Jam Digital Real-Time WIB & Tombol Layar Penuh / Pengaturan -->
-                <div class="flex items-center justify-between lg:justify-end gap-4 border-t lg:border-t-0 border-[#283548] pt-2.5 lg:pt-0">
+                <!-- Kanan: Jam Digital Real-Time WIB & Tombol Layar Penuh / Arsip / Pengaturan -->
+                <div class="flex items-center justify-between lg:justify-end gap-3 sm:gap-4 border-t lg:border-t-0 border-[#283548] pt-2 lg:pt-0">
                     <div class="text-left lg:text-right">
-                        <div id="live-date" class="text-xs sm:text-sm font-bold text-[#CBD5E1] uppercase tracking-wider">
+                        <div id="live-date" class="text-[11px] sm:text-sm font-bold text-[#CBD5E1] uppercase tracking-wider">
                             MEMUAT TANGGAL...
                         </div>
                         <div class="flex items-baseline gap-1.5 justify-start lg:justify-end">
-                            <span id="live-clock" class="font-mono text-2xl sm:text-3xl lg:text-4xl font-black text-[#F8FAFC] tracking-wider">
+                            <span id="live-clock" class="font-mono text-xl sm:text-3xl lg:text-4xl font-black text-[#F8FAFC] tracking-wider">
                                 00:00:00
                             </span>
-                            <span class="text-xs font-extrabold text-[#0B1120] bg-[#38BDF8] px-2 py-0.5 rounded-md">
+                            <span class="text-[10px] sm:text-xs font-extrabold text-[#0B1120] bg-[#38BDF8] px-1.5 sm:px-2 py-0.5 rounded-md">
                                 WIB
                             </span>
                         </div>
                     </div>
 
-                    <!-- Tombol Ikon Kontrol -->
-                    <div id="header-control-buttons" class="flex items-center gap-2 pl-3 border-l border-[#283548]">
-                        <button id="btn-fullscreen" onclick="toggleFullscreen()" title="Layar Penuh (F11)" aria-label="Layar Penuh" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#1E293B] hover:bg-[#38BDF8] text-[#F8FAFC] hover:text-[#0B1120] border border-[#334155] flex items-center justify-center transition-colors duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#38BDF8]">
+                    <!-- Tombol Ikon Kontrol (Ramah Sentuhan HP & Remote TV) -->
+                    <div id="header-control-buttons" class="flex items-center gap-2 pl-2.5 sm:pl-3 border-l border-[#283548]">
+                        <button id="btn-test-isoma" onclick="toggleIsomaPixelOverlay(true)" title="Preview Layar Animasi Pixel ISOMA" aria-label="Preview Animasi Pixel ISOMA" class="w-11 h-11 rounded-xl bg-[#1E293B] hover:bg-[#F59E0B] text-[#FBBF24] hover:text-[#0B1120] border border-[#334155] flex items-center justify-center transition-colors duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#38BDF8]">
+                            <i class="fa-solid fa-mug-hot text-base sm:text-lg"></i>
+                        </button>
+                        <button id="btn-fullscreen" onclick="toggleFullscreen()" title="Layar Penuh (F11)" aria-label="Layar Penuh" class="w-11 h-11 rounded-xl bg-[#1E293B] hover:bg-[#38BDF8] text-[#F8FAFC] hover:text-[#0B1120] border border-[#334155] flex items-center justify-center transition-colors duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#38BDF8]">
                             <i id="icon-fullscreen" class="fa-solid fa-expand text-base sm:text-lg"></i>
                         </button>
-                        <button id="btn-admin-drawer" onclick="toggleAdminDrawer()" title="Pengaturan & Google Sheets (Alt + A)" aria-label="Pengaturan Google Sheets" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#1E3A8A] hover:bg-[#2563EB] text-[#FFFFFF] border border-[#3B82F6]/60 flex items-center justify-center transition-colors duration-200 cursor-pointer shadow focus:outline-none focus:ring-2 focus:ring-[#38BDF8]">
+                        <button id="btn-admin-drawer" onclick="toggleAdminDrawer()" title="Pengaturan & Sumber Data Jadwal (Alt + A)" aria-label="Pengaturan Sumber Data Jadwal" class="w-11 h-11 rounded-xl bg-[#1E3A8A] hover:bg-[#2563EB] text-[#FFFFFF] border border-[#3B82F6]/60 flex items-center justify-center transition-colors duration-200 cursor-pointer shadow focus:outline-none focus:ring-2 focus:ring-[#38BDF8]">
                             <i class="fa-solid fa-table-cells text-base sm:text-lg"></i>
                         </button>
                     </div>
@@ -171,8 +174,8 @@
             </div>
         </header>
 
-        <!-- KONTEN UTAMA: PAPAN TABEL JADWAL UJK -->
-        <main class="flex-1 flex flex-col px-3 sm:px-6 lg:px-8 py-3 sm:py-4 min-h-0">
+        <!-- KONTEN UTAMA 1: PAPAN TABEL JADWAL UJK (DISPLAY TV) -->
+        <main id="tv-display-main" class="flex-1 flex flex-col px-3 sm:px-6 lg:px-8 py-3 sm:py-4 min-h-0">
             <div class="flex-1 flex flex-col bg-[#111827] border-2 border-[#283548] rounded-2xl shadow-[0_12px_36px_rgba(2,6,23,0.75)] overflow-hidden min-h-0">
 
                 <!-- Bilah Filter Tanggal UJK & Status Sinkronisasi -->
@@ -184,6 +187,9 @@
                         </span>
 
                         <select id="quick-filter-mode" onchange="handleQuickFilterChange()" class="bg-[#0B1120] text-[#F8FAFC] border border-[#334155] rounded-xl px-3 py-1.5 text-xs sm:text-sm font-semibold focus:outline-none focus:border-[#38BDF8] focus:ring-2 focus:ring-[#38BDF8] transition cursor-pointer">
+                            <option value="last_2_days" selected>2 Hari ke Belakang</option>
+                            <option value="last_2_3_days">2 - 3 Hari ke Belakang</option>
+                            <option value="last_3_days">3 Hari ke Belakang</option>
                             <option value="today_tomorrow">Hari Ini & Besok</option>
                             <option value="today">Hari Ini Saja</option>
                             <option value="specific">Pilih Tanggal UJK Tertentu</option>
@@ -198,7 +204,7 @@
                         </button>
 
                         <span id="active-filter-badge" class="px-2.5 py-1 rounded-lg bg-[#1E3A8A]/60 text-[#93C5FD] border border-[#3B82F6]/40 text-xs font-bold">
-                            Hari Ini & Besok
+                            2 Hari ke Belakang
                         </span>
                     </div>
 
@@ -303,10 +309,10 @@
                 </div>
                 <div>
                     <h2 class="text-sm sm:text-base font-black text-[#F8FAFC]">Pengaturan Display & Google Sheets</h2>
-                    <p class="text-[11px] text-[#94A3B8]">Shortcut: Alt + A (Panel) • Alt + B (Bel Pemberitahuan)</p>
+                    <p class="text-[11px] text-[#94A3B8]">Shortcut: Alt + A (Panel) • Alt + B (Bel)</p>
                 </div>
             </div>
-            <button onclick="toggleAdminDrawer()" class="w-9 h-9 rounded-xl bg-[#1E293B] hover:bg-[#334155] text-[#F8FAFC] flex items-center justify-center cursor-pointer transition">
+            <button onclick="toggleAdminDrawer()" class="w-10 h-10 rounded-xl bg-[#1E293B] hover:bg-[#334155] text-[#F8FAFC] flex items-center justify-center cursor-pointer transition">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
@@ -342,13 +348,13 @@
                 </div>
 
                 <div class="flex flex-wrap gap-2">
-                    <button onclick="connectGoogleSheet()" class="flex-1 bg-[#0284C7] hover:bg-[#0369A1] text-[#FFFFFF] font-black text-xs py-2 px-3 rounded-xl transition cursor-pointer">
+                    <button onclick="connectGoogleSheet()" class="flex-1 bg-[#0284C7] hover:bg-[#0369A1] text-[#FFFFFF] font-black text-xs py-2.5 px-3 rounded-xl transition cursor-pointer">
                         <i class="fa-solid fa-link mr-1"></i> Hubungkan Sheets
                     </button>
-                    <button onclick="disconnectGoogleSheet()" class="bg-[#0B1120] hover:bg-[#7F1D1D] text-[#E2E8F0] hover:text-[#FFFFFF] border border-[#334155] font-bold text-xs py-2 px-3 rounded-xl transition cursor-pointer">
+                    <button onclick="disconnectGoogleSheet()" class="bg-[#0B1120] hover:bg-[#7F1D1D] text-[#E2E8F0] hover:text-[#FFFFFF] border border-[#334155] font-bold text-xs py-2.5 px-3 rounded-xl transition cursor-pointer">
                         Putuskan
                     </button>
-                    <button onclick="downloadTemplateCSV()" class="bg-[#0B1120] hover:bg-[#1E293B] text-[#E2E8F0] border border-[#334155] font-bold text-xs py-2 px-3 rounded-xl transition cursor-pointer">
+                    <button onclick="downloadTemplateCSV()" class="bg-[#0B1120] hover:bg-[#1E293B] text-[#E2E8F0] border border-[#334155] font-bold text-xs py-2.5 px-3 rounded-xl transition cursor-pointer">
                         <i class="fa-solid fa-download mr-1"></i> Template CSV
                     </button>
                 </div>
@@ -379,73 +385,21 @@
                         </select>
                     </div>
                 </div>
-            </section>
 
-            <!-- BAGIAN 3: KUSTOMISASI TAMPILAN & RUNNING TEXT -->
-            <section class="bg-[#162033] border border-[#283548] rounded-2xl p-4 space-y-3.5">
-                <h3 class="text-sm font-extrabold text-[#F8FAFC] uppercase tracking-wider flex items-center gap-2">
-                    <i class="fa-solid fa-desktop text-[#38BDF8]"></i> 3. Kustomisasi Header & Layar TV
-                </h3>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="pt-2 border-t border-[#283548] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                     <div>
-                        <label class="block text-xs font-bold text-[#CBD5E1] mb-1">Badge Lembaga</label>
-                        <input type="text" id="setting-badge" class="w-full bg-[#0B1120] border border-[#334155] rounded-xl px-3 py-2 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]">
+                        <label class="block text-xs font-bold text-[#FBBF24]">Layar Animasi Pixel ISOMA (12:00 - 13:00 WIB)</label>
+                        <p class="text-[11px] text-[#94A3B8]">Tampilkan animasi pixel art otomatis saat waktu istirahat siang.</p>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-[#CBD5E1] mb-1">Judul Utama Layar</label>
-                        <input type="text" id="setting-title" class="w-full bg-[#0B1120] border border-[#334155] rounded-xl px-3 py-2 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-[#CBD5E1] mb-1">Subjudul Lembaga / Keterangan</label>
-                    <input type="text" id="setting-subtitle" class="w-full bg-[#0B1120] border border-[#334155] rounded-xl px-3 py-2 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]">
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-[#CBD5E1] mb-1">Baris per Halaman TV</label>
-                        <select id="setting-rows-per-page" class="w-full bg-[#0B1120] border border-[#334155] rounded-xl px-3 py-2 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]">
-                            <option value="4" selected>4 Baris (Default TV Besar)</option>
-                            <option value="5">5 Baris (Huruf Sangat Besar)</option>
-                            <option value="7">7 Baris (Standar TV 43"-55")</option>
-                            <option value="10">10 Baris (Layar Besar)</option>
+                    <div class="flex items-center gap-2">
+                        <select id="setting-isoma-screen" class="bg-[#0B1120] border border-[#334155] rounded-xl px-3 py-2 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]">
+                            <option value="auto" selected>Otomatis (12:00 - 13:00)</option>
+                            <option value="off">Nonaktif</option>
                         </select>
+                        <button type="button" onclick="toggleAdminDrawer(); toggleIsomaPixelOverlay(true);" class="px-3 py-2 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-[#FFFFFF] font-extrabold text-xs transition cursor-pointer shrink-0">
+                            <i class="fa-solid fa-play mr-1"></i> Preview
+                        </button>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-[#CBD5E1] mb-1">Durasi Auto-Slide Halaman</label>
-                        <select id="setting-slide-interval" class="w-full bg-[#0B1120] border border-[#334155] rounded-xl px-3 py-2 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]">
-                            <option value="8">8 Detik</option>
-                            <option value="10">10 Detik</option>
-                            <option value="15">15 Detik</option>
-                            <option value="0">Matikan Auto-Slide</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-[#CBD5E1] mb-1">Teks Pengumuman Berjalan (Running Text)</label>
-                    <textarea id="setting-running-text" rows="2" class="w-full bg-[#0B1120] border border-[#334155] rounded-xl px-3 py-2 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]"></textarea>
-                </div>
-
-                <button onclick="saveDisplaySettings()" class="w-full bg-[#0284C7] hover:bg-[#0369A1] text-[#FFFFFF] font-black text-xs py-2.5 px-4 rounded-xl shadow transition cursor-pointer flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-floppy-disk"></i> Simpan Semua Pengaturan
-                </button>
-            </section>
-
-            <!-- BAGIAN 4: EXPORT LAPORAN -->
-            <section class="bg-[#162033] border border-[#283548] rounded-2xl p-4 space-y-3">
-                <h3 class="text-sm font-extrabold text-[#F8FAFC] uppercase tracking-wider flex items-center gap-2">
-                    <i class="fa-solid fa-file-export text-[#38BDF8]"></i> 4. Unduh Laporan Jadwal
-                </h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <button onclick="exportToExcel()" class="bg-[#0B1120] hover:bg-[#059669] text-[#F8FAFC] hover:text-[#FFFFFF] border border-[#334155] font-bold text-xs py-2.5 px-4 rounded-xl transition cursor-pointer flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-file-excel text-[#34D399]"></i> Unduh Excel (.xlsx)
-                    </button>
-                    <button onclick="exportToPDF()" class="bg-[#0B1120] hover:bg-[#DC2626] text-[#F8FAFC] hover:text-[#FFFFFF] border border-[#334155] font-bold text-xs py-2.5 px-4 rounded-xl transition cursor-pointer flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-file-pdf text-[#FB7185]"></i> Unduh PDF (.pdf)
-                    </button>
                 </div>
             </section>
         </div>
@@ -478,6 +432,56 @@
 
     <!-- WADAH NOTIFIKASI TOAST -->
     <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- LAYAR ANIMASI PIXEL ART WAKTU ISOMA (12:00 - 13:00 WIB) -->
+    <div id="isoma-pixel-overlay" class="hidden fixed inset-0 z-50 bg-[#070B14] flex flex-col justify-between overflow-hidden select-none">
+        <!-- Kanvas Video Animasi Pixel Art -->
+        <canvas id="isoma-pixel-canvas" class="absolute inset-0 w-full h-full" style="image-rendering: pixelated; image-rendering: crisp-edges;"></canvas>
+
+        <!-- Bilah Atas Overlay ISOMA -->
+        <div class="relative z-10 flex items-center justify-between px-4 sm:px-8 py-4 bg-gradient-to-b from-[#070B14]/90 to-transparent">
+            <div class="flex items-center gap-3">
+                <span class="px-3 py-1.5 rounded-xl bg-[#D97706] text-[#FFFFFF] font-mono text-xs sm:text-sm font-black uppercase tracking-widest shadow-lg border border-[#FCD34D]/60">
+                    <i class="fa-solid fa-mug-hot mr-1.5"></i> WAKTU ISOMA
+                </span>
+                <span class="hidden sm:inline-block text-xs sm:text-sm font-bold text-[#FDE68A]">
+                    LSP Pekerja Domestik Ratu Kompetensi Indonesia
+                </span>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <div class="text-right">
+                    <div id="isoma-live-clock" class="font-mono text-xl sm:text-3xl font-black text-[#FFFFFF] tracking-wider drop-shadow">
+                        12:00:00 WIB
+                    </div>
+                    <div id="isoma-countdown-label" class="font-mono text-[11px] sm:text-xs font-bold text-[#FCD34D]">
+                        Sesi UJK dilanjutkan pukul 13:00 WIB
+                    </div>
+                </div>
+                <button type="button" id="btn-toggle-isoma-audio" onclick="toggleIsomaMusicMute()" title="Nyalakan / Matikan Musik Santai ISOMA" aria-label="Suara Musik ISOMA" class="w-11 h-11 rounded-xl bg-[#1E293B]/90 hover:bg-[#F59E0B] text-[#FCD34D] hover:text-[#0B1120] border border-[#475569] flex items-center justify-center transition cursor-pointer shadow-lg">
+                    <i id="icon-isoma-audio" class="fa-solid fa-volume-high text-base"></i>
+                </button>
+                <button type="button" onclick="dismissIsomaPixelOverlay()" title="Kembali ke Tabel Jadwal UJK" class="px-3.5 py-2.5 rounded-xl bg-[#1E293B]/90 hover:bg-[#38BDF8] text-[#F8FAFC] hover:text-[#0B1120] border border-[#475569] text-xs sm:text-sm font-black transition cursor-pointer shadow-lg">
+                    <i class="fa-solid fa-table-list mr-1.5"></i> Lihat Jadwal
+                </button>
+            </div>
+        </div>
+
+        <!-- Konten Tengah Overlay ISOMA -->
+        <div class="relative z-10 flex-1 flex flex-col items-center justify-end pb-8 sm:pb-12 px-4 text-center pointer-events-none">
+            <div class="max-w-3xl bg-[#0B1120]/80 backdrop-blur-sm border-2 border-[#F59E0B]/70 rounded-3xl px-6 sm:px-10 py-5 sm:py-6 shadow-[0_16px_48px_rgba(0,0,0,0.85)]">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#78350F]/80 border border-[#FBBF24]/60 text-[#FDE68A] font-mono text-xs sm:text-sm font-extrabold uppercase tracking-wider mb-2">
+                    <span>12:00 – 13:00 WIB</span>
+                </div>
+                <h2 class="text-2xl sm:text-4xl lg:text-5xl font-black text-[#FFFFFF] tracking-tight drop-shadow">
+                    ISTIRAHAT, SHOLAT & MAKAN
+                </h2>
+                <p class="text-sm sm:text-lg lg:text-xl font-semibold text-[#E2E8F0] mt-2 leading-relaxed">
+                    Kepada seluruh <span class="text-[#FCD34D] font-extrabold">Asesi, Asesor & Panitia TUK</span> dipersilakan beristirahat. Pelaksanaan Uji Kompetensi akan dilanjutkan kembali tepat pukul <span class="text-[#38BDF8] font-mono font-black">13:00 WIB</span>.
+                </p>
+            </div>
+        </div>
+    </div>
 
     <!-- POPUP KALENDER VISUAL RAMAH REMOTE TV (DARK MODE) -->
     <div id="tv-calendar-modal" class="hidden fixed inset-0 z-50 bg-[#020617]/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="tv-cal-title">
@@ -550,9 +554,9 @@
 
     <script>
         /* =====================================================================
-           A. KONFIGURASI DEFAULT & STATE APLIKASI (DARK MODE GOOGLE TV)
+           A. KONFIGURASI DEFAULT & STATE APLIKASI
         ===================================================================== */
-        const STORAGE_KEY = 'lsp_display_ujk_v8_dark_googletv';
+        const STORAGE_KEY = 'lsp_display_ujk_v10_tv_only';
         const STANDARD_START_MINUTES = 8 * 60;       // 08:00 WIB
         const STANDARD_END_MINUTES = (15 * 60) + 23; // 15:23 WIB
 
@@ -574,7 +578,7 @@
         const DEFAULT_SCHEDULES = [
             {
                 id: 'demo-1',
-                date: getRelativeIsoDate(0),
+                date: getRelativeIsoDate(-3),
                 tuk: 'TUK Sewaktu Ruang Praktik 01',
                 schemes: [
                     { name: 'Housekeeper', asesi: 12 },
@@ -586,7 +590,7 @@
             },
             {
                 id: 'demo-2',
-                date: getRelativeIsoDate(0),
+                date: getRelativeIsoDate(-2),
                 tuk: 'TUK Mandiri Ruang Praktik 02',
                 schemes: [
                     { name: 'Caretaker 1', asesi: 10 },
@@ -598,7 +602,7 @@
             },
             {
                 id: 'demo-3',
-                date: getRelativeIsoDate(1),
+                date: getRelativeIsoDate(0),
                 tuk: 'TUK Sewaktu Ruang Praktik 03',
                 schemes: [
                     { name: 'Housekeeper', asesi: 8 },
@@ -615,7 +619,7 @@
             schedules: [...DEFAULT_SCHEDULES],
             currentPage: 1,
             filter: {
-                mode: 'today_tomorrow',
+                mode: 'last_2_days',
                 specificDate: getRelativeIsoDate(0)
             },
             gsheet: {
@@ -624,14 +628,15 @@
                 syncInterval: '10'
             },
             settings: {
-                badge: 'LSP RATU KOMPETENSI INDONESIA',
+                badge: 'LSP PEKERJA DOMESTIK RATU KOMPETENSI INDONESIA',
                 title: 'JADWAL UJK LSP RATU KOMPETENSI INDONESIA',
-                subtitle: 'LSP Ratu Kompetensi Indonesia • Informasi Pelaksanaan Asesmen Real-Time',
+                subtitle: 'LSP Pekerja Domestik Ratu Kompetensi Indonesia • Informasi Pelaksanaan Asesmen Real-Time',
                 rowsPerPage: '4',
                 slideInterval: '10',
                 runningText: 'Selamat datang di Tempat Uji Kompetensi (TUK). Peserta Uji Kompetensi dimohon hadir 30 menit sebelum jadwal dimulai dengan membawa kartu identitas dan kelengkapan portofolio.',
                 bellStyle: 'airport_chime',
-                autoBell: 'slide_and_status'
+                autoBell: 'slide_and_status',
+                isomaScreen: 'auto'
             }
         };
 
@@ -677,9 +682,9 @@
             const subtitleEl = document.getElementById('header-subtitle');
             const runningEl = document.getElementById('running-text-content');
 
-            if (badgeEl) badgeEl.textContent = s.badge || 'LSP RATU KOMPETENSI INDONESIA';
+            if (badgeEl) badgeEl.textContent = s.badge || 'LSP PEKERJA DOMESTIK RATU KOMPETENSI INDONESIA';
             if (titleEl) titleEl.textContent = s.title || 'JADWAL UJK LSP RATU KOMPETENSI INDONESIA';
-            if (subtitleEl) subtitleEl.textContent = s.subtitle || 'LSP Ratu Kompetensi Indonesia • Informasi Pelaksanaan Asesmen Real-Time';
+            if (subtitleEl) subtitleEl.textContent = s.subtitle || 'LSP Pekerja Domestik Ratu Kompetensi Indonesia • Informasi Pelaksanaan Asesmen Real-Time';
             if (runningEl) runningEl.textContent = s.runningText || '';
 
             const setVal = (id, val) => {
@@ -693,6 +698,7 @@
 
             setVal('setting-bell-style', s.bellStyle || 'airport_chime');
             setVal('setting-auto-bell', s.autoBell || 'slide_and_status');
+            setVal('setting-isoma-screen', s.isomaScreen || 'auto');
 
             setVal('setting-badge', s.badge || '');
             setVal('setting-title', s.title || '');
@@ -707,8 +713,11 @@
             const filterBadge = document.getElementById('active-filter-badge');
             const chosenDate = f.specificDate || getRelativeIsoDate(0);
 
-            if (modeEl) modeEl.value = f.mode || 'today_tomorrow';
+            if (modeEl) modeEl.value = f.mode || 'last_2_days';
             const labels = {
+                last_2_days: '2 Hari ke Belakang',
+                last_2_3_days: '2 - 3 Hari ke Belakang',
+                last_3_days: '3 Hari ke Belakang',
                 today_tomorrow: 'Hari Ini & Besok',
                 today: 'Hari Ini Saja',
                 specific: `Tanggal: ${formatTanggalDenganHari(chosenDate)}`,
@@ -726,7 +735,7 @@
                 }
             }
             if (filterBadge) {
-                filterBadge.textContent = labels[f.mode] || 'Hari Ini & Besok';
+                filterBadge.textContent = labels[f.mode] || '2 Hari ke Belakang';
             }
         }
 
@@ -736,7 +745,7 @@
                 return el ? el.value : fallback;
             };
 
-            appState.settings.badge = getVal('setting-badge', appState.settings.badge).trim() || 'LSP RATU KOMPETENSI INDONESIA';
+            appState.settings.badge = getVal('setting-badge', appState.settings.badge).trim() || 'LSP PEKERJA DOMESTIK RATU KOMPETENSI INDONESIA';
             appState.settings.title = getVal('setting-title', appState.settings.title).trim() || 'JADWAL UJK LSP RATU KOMPETENSI INDONESIA';
             appState.settings.subtitle = getVal('setting-subtitle', appState.settings.subtitle).trim();
             appState.settings.rowsPerPage = getVal('setting-rows-per-page', '4');
@@ -744,12 +753,14 @@
             appState.settings.runningText = getVal('setting-running-text', '').trim();
             appState.settings.bellStyle = getVal('setting-bell-style', 'airport_chime');
             appState.settings.autoBell = getVal('setting-auto-bell', 'slide_and_status');
+            appState.settings.isomaScreen = getVal('setting-isoma-screen', 'auto');
 
             appState.currentPage = 1;
             saveAppState();
             applySettingsToUI();
             renderScheduleTable();
             startAutoPagination();
+            checkAutoIsomaScreen();
             showToast('Semua pengaturan berhasil disimpan.', 'success');
         }
 
@@ -969,11 +980,22 @@
 
         function getFilteredSchedules() {
             const list = Array.isArray(appState.schedules) ? appState.schedules : [];
-            const mode = appState.filter.mode || 'today_tomorrow';
+            const mode = appState.filter.mode || 'last_2_days';
             const today = getRelativeIsoDate(0);
             const tomorrow = getRelativeIsoDate(1);
             const yesterday = getRelativeIsoDate(-1);
+            const twoDaysAgo = getRelativeIsoDate(-2);
+            const threeDaysAgo = getRelativeIsoDate(-3);
 
+            if (mode === 'last_2_3_days') {
+                return list.filter(item => item.date === threeDaysAgo || item.date === twoDaysAgo);
+            }
+            if (mode === 'last_2_days') {
+                return list.filter(item => item.date >= twoDaysAgo && item.date <= today);
+            }
+            if (mode === 'last_3_days') {
+                return list.filter(item => item.date >= threeDaysAgo && item.date <= today);
+            }
             if (mode === 'today') {
                 return list.filter(item => item.date === today);
             }
@@ -1002,6 +1024,9 @@
 
             const chosenDate = appState.filter.specificDate || getRelativeIsoDate(0);
             const labels = {
+                last_2_3_days: '2 - 3 Hari ke Belakang',
+                last_2_days: '2 Hari ke Belakang',
+                last_3_days: '3 Hari ke Belakang',
                 today_tomorrow: 'Hari Ini & Besok',
                 today: 'Hari Ini Saja',
                 specific: `Tanggal: ${formatTanggalDenganHari(chosenDate)}`,
@@ -1019,7 +1044,7 @@
                     calBtn.classList.remove('inline-flex');
                 }
             }
-            if (badgeEl) badgeEl.textContent = labels[modeEl.value] || 'Hari Ini & Besok';
+            if (badgeEl) badgeEl.textContent = labels[modeEl.value] || '2 Hari ke Belakang';
 
             saveAppState();
             renderScheduleTable();
@@ -1611,7 +1636,7 @@
             const lastSyncTime = document.getElementById('last-sync-time');
 
             if (isConnected) {
-                if (pill) pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#064E3B]/80 border border-[#34D399]/60 text-[11px] sm:text-xs font-bold text-[#A7F3D0]';
+                if (pill) pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#064E3B]/80 border border-[#34D399]/60 text-[10px] sm:text-xs font-bold text-[#A7F3D0]';
                 if (dot) dot.className = 'w-2 h-2 rounded-full bg-[#34D399]';
                 if (label) label.textContent = statusText || 'Google Sheets Aktif';
                 if (drawerStatus) {
@@ -1623,7 +1648,7 @@
                     syncBtn.classList.add('inline-flex');
                 }
             } else {
-                if (pill) pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#1E293B] border border-[#334155] text-[11px] sm:text-xs font-bold text-[#E2E8F0]';
+                if (pill) pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#1E293B] border border-[#334155] text-[10px] sm:text-xs font-bold text-[#E2E8F0]';
                 if (dot) dot.className = 'w-2 h-2 rounded-full bg-[#38BDF8]';
                 if (label) label.textContent = statusText || 'Mode Siap Pakai';
                 if (drawerStatus) {
@@ -1742,6 +1767,10 @@
                         asesiCount: String(totalAsesi)
                     };
                 });
+
+                if (mergedSchedules.length === 0) {
+                    throw new Error('Tidak ditemukan baris jadwal valid pada Google Sheets.');
+                }
 
                 appState.schedules = mergedSchedules;
                 if (isManual) appState.currentPage = 1;
@@ -1883,10 +1912,13 @@
                     clockEl.textContent = `${hh}:${mm}:${ss}`;
                 }
 
+                updateIsomaClockAndCountdown(now, hh, mm, ss);
+
                 const minuteKey = `${getRelativeIsoDate(0)}_${hh}:${mm}`;
                 if (minuteKey !== lastTriggeredMinuteKey) {
                     lastTriggeredMinuteKey = minuteKey;
                     renderScheduleTable(false);
+                    checkAutoIsomaScreen();
 
                     const bellMode = appState.settings.autoBell || 'slide_and_status';
                     const allowScheduledBell = bellMode !== 'off';
@@ -1906,6 +1938,353 @@
 
             updateClock();
             setInterval(updateClock, 1000);
+        }
+
+        /* =====================================================================
+           I2. VIDEO ANIMASI PIXEL ART LAYAR ISOMA (12:00 - 13:00 WIB)
+        ===================================================================== */
+        let isomaAnimFrameId = null;
+        let isomaManualPreview = false;
+        let isomaDismissedForToday = '';
+        let isomaMusicTimer = null;
+        let isomaMusicMuted = false;
+        let isomaNoteStep = 0;
+
+        function updateIsomaAudioButtonUI() {
+            const btn = document.getElementById('btn-toggle-isoma-audio');
+            const icon = document.getElementById('icon-isoma-audio');
+            if (!btn || !icon) return;
+
+            if (isomaMusicMuted) {
+                icon.className = 'fa-solid fa-volume-xmark text-base';
+                btn.classList.remove('text-[#FCD34D]');
+                btn.classList.add('text-[#94A3B8]');
+            } else {
+                icon.className = 'fa-solid fa-volume-high text-base';
+                btn.classList.remove('text-[#94A3B8]');
+                btn.classList.add('text-[#FCD34D]');
+            }
+        }
+
+        function toggleIsomaMusicMute() {
+            isomaMusicMuted = !isomaMusicMuted;
+            updateIsomaAudioButtonUI();
+            if (isomaMusicMuted) {
+                stopIsomaAmbientAudio();
+            } else {
+                startIsomaAmbientAudio();
+            }
+        }
+
+        function startIsomaAmbientAudio() {
+            stopIsomaAmbientAudio();
+            if (isomaMusicMuted) return;
+
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                // Melodi pentatonik lembut bergaya music-box / pixel lounge (C Major 9)
+                const melodyNotes = [
+                    523.25, 659.25, 783.99, 987.77,
+                    880.00, 783.99, 659.25, 587.33,
+                    523.25, 587.33, 659.25, 783.99,
+                    659.25, 587.33, 493.88, 523.25
+                ];
+                const bassNotes = [
+                    261.63, 0, 196.00, 0,
+                    220.00, 0, 174.61, 0,
+                    261.63, 0, 220.00, 0,
+                    196.00, 0, 196.00, 0
+                ];
+
+                const playStep = () => {
+                    if (isomaMusicMuted) return;
+                    const overlay = document.getElementById('isoma-pixel-overlay');
+                    if (!overlay || overlay.classList.contains('hidden')) {
+                        stopIsomaAmbientAudio();
+                        return;
+                    }
+
+                    if (audioCtx.state === 'suspended') {
+                        audioCtx.resume().catch(() => {});
+                    }
+
+                    const now = audioCtx.currentTime;
+                    const idx = isomaNoteStep % melodyNotes.length;
+                    const leadFreq = melodyNotes[idx];
+                    const bassFreq = bassNotes[idx];
+
+                    if (leadFreq > 0) {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(leadFreq, now);
+
+                        gain.gain.setValueAtTime(0.0008, now);
+                        gain.gain.exponentialRampToValueAtTime(0.055, now + 0.04);
+                        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.62);
+
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.65);
+                    }
+
+                    if (bassFreq > 0) {
+                        const bassOsc = audioCtx.createOscillator();
+                        const bassGain = audioCtx.createGain();
+                        bassOsc.type = 'sine';
+                        bassOsc.frequency.setValueAtTime(bassFreq, now);
+
+                        bassGain.gain.setValueAtTime(0.0008, now);
+                        bassGain.gain.exponentialRampToValueAtTime(0.045, now + 0.06);
+                        bassGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.95);
+
+                        bassOsc.connect(bassGain);
+                        bassGain.connect(audioCtx.destination);
+                        bassOsc.start(now);
+                        bassOsc.stop(now + 1.0);
+                    }
+
+                    isomaNoteStep += 1;
+                };
+
+                playStep();
+                isomaMusicTimer = setInterval(playStep, 540);
+            } catch (err) {
+                console.warn('Audio ISOMA tidak dapat diputar:', err);
+            }
+        }
+
+        function stopIsomaAmbientAudio() {
+            if (isomaMusicTimer) {
+                clearInterval(isomaMusicTimer);
+                isomaMusicTimer = null;
+            }
+        }
+
+        function updateIsomaClockAndCountdown(now, hh, mm, ss) {
+            const overlay = document.getElementById('isoma-pixel-overlay');
+            if (!overlay || overlay.classList.contains('hidden')) return;
+
+            const clockEl = document.getElementById('isoma-live-clock');
+            const cdEl = document.getElementById('isoma-countdown-label');
+            if (clockEl) clockEl.textContent = `${hh}:${mm}:${ss} WIB`;
+
+            if (cdEl) {
+                if (isomaManualPreview) {
+                    cdEl.textContent = 'Mode Preview Animasi Pixel ISOMA';
+                } else {
+                    const remMin = 59 - now.getMinutes();
+                    const remSec = 59 - now.getSeconds();
+                    cdEl.textContent = `Sisa waktu ISOMA: ${String(remMin).padStart(2, '0')} mnt ${String(remSec).padStart(2, '0')} dtk`;
+                }
+            }
+        }
+
+        function checkAutoIsomaScreen() {
+            const mode = appState.settings.isomaScreen || 'auto';
+            if (mode === 'off') {
+                if (!isomaManualPreview) toggleIsomaPixelOverlay(false);
+                return;
+            }
+            const now = new Date();
+            const isIsomaHour = now.getHours() === 12;
+            const todayKey = getRelativeIsoDate(0);
+
+            if (isIsomaHour && isomaDismissedForToday !== todayKey) {
+                isomaManualPreview = false;
+                toggleIsomaPixelOverlay(true, false);
+            } else if (!isIsomaHour && !isomaManualPreview) {
+                toggleIsomaPixelOverlay(false);
+            }
+        }
+
+        function dismissIsomaPixelOverlay() {
+            isomaManualPreview = false;
+            const now = new Date();
+            if (now.getHours() === 12) {
+                isomaDismissedForToday = getRelativeIsoDate(0);
+            }
+            toggleIsomaPixelOverlay(false);
+        }
+
+        function toggleIsomaPixelOverlay(show, asPreview = true) {
+            const overlay = document.getElementById('isoma-pixel-overlay');
+            if (!overlay) return;
+
+            if (show) {
+                if (asPreview) isomaManualPreview = true;
+                overlay.classList.remove('hidden');
+                updateIsomaAudioButtonUI();
+                const now = new Date();
+                updateIsomaClockAndCountdown(
+                    now,
+                    String(now.getHours()).padStart(2, '0'),
+                    String(now.getMinutes()).padStart(2, '0'),
+                    String(now.getSeconds()).padStart(2, '0')
+                );
+                startIsomaPixelAnimation();
+                startIsomaAmbientAudio();
+            } else {
+                overlay.classList.add('hidden');
+                stopIsomaPixelAnimation();
+                stopIsomaAmbientAudio();
+            }
+        }
+
+        function stopIsomaPixelAnimation() {
+            if (isomaAnimFrameId) {
+                cancelAnimationFrame(isomaAnimFrameId);
+                isomaAnimFrameId = null;
+            }
+        }
+
+        function startIsomaPixelAnimation() {
+            const canvas = document.getElementById('isoma-pixel-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            stopIsomaPixelAnimation();
+
+            // Resolusi rendah bergaya retro 16-bit Pixel Art
+            const W = 240;
+            const H = 135;
+            canvas.width = W;
+            canvas.height = H;
+
+            // Bintang & partikel cahaya pixel
+            const stars = Array.from({ length: 28 }, (_, i) => ({
+                x: (i * 37) % W,
+                y: 8 + ((i * 19) % 44),
+                speed: 0.05 + (i % 3) * 0.04,
+                phase: i * 0.7
+            }));
+
+            // Partikel uap kopi & kunang-kunang hangat
+            const steamParticles = Array.from({ length: 12 }, (_, i) => ({
+                offsetX: (i % 3) - 1,
+                progress: i / 12
+            }));
+
+            let tick = 0;
+
+            const px = (x, y, w, h, color) => {
+                ctx.fillStyle = color;
+                ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+            };
+
+            const drawFrame = () => {
+                tick += 1;
+                const t = tick * 0.05;
+
+                // 1. Langit Siang Hangat Gradasi Pixel
+                px(0, 0, W, 30, '#0B1736');
+                px(0, 30, W, 24, '#142952');
+                px(0, 54, W, 20, '#1E3A6E');
+                px(0, 74, W, 16, '#2B4C7E');
+
+                // Matahari tengah hari bersinar lembut
+                const sunPulse = Math.round(Math.sin(t * 0.8) * 1);
+                px(184 - sunPulse, 16 - sunPulse, 18 + sunPulse * 2, 18 + sunPulse * 2, 'rgba(251, 191, 36, 0.22)');
+                px(187, 19, 12, 12, '#FBBF24');
+                px(189, 21, 8, 8, '#FEF08A');
+
+                // 2. Awan Pixel Bergerak Perlahan
+                const cloud1X = Math.floor((tick * 0.12) % (W + 40)) - 30;
+                const cloud2X = Math.floor(((tick * 0.08) + 120) % (W + 40)) - 30;
+                const drawCloud = (cx, cy) => {
+                    px(cx + 4, cy, 14, 4, '#CBD5E1');
+                    px(cx, cy + 4, 22, 5, '#F8FAFC');
+                    px(cx + 2, cy + 2, 18, 3, '#E2E8F0');
+                };
+                drawCloud(cloud1X, 20);
+                drawCloud(cloud2X, 34);
+
+                // Kelip cahaya pixel
+                stars.forEach((st) => {
+                    const blink = Math.sin(t * 1.5 + st.phase);
+                    if (blink > 0.35) {
+                        px(st.x, st.y, 1, 1, '#FDE68A');
+                    }
+                });
+
+                // 3. Siluet Masjid & Pepohonan Hijau di Latar
+                // Bukit hijau
+                px(0, 82, W, 14, '#064E3B');
+                px(0, 86, W, 12, '#047857');
+
+                // Masjid Pixel (Kiri)
+                px(22, 66, 28, 22, '#1E293B');
+                px(24, 68, 24, 18, '#334155');
+                // Kubah Masjid Emas
+                px(29, 58, 14, 8, '#D97706');
+                px(31, 55, 10, 3, '#F59E0B');
+                px(35, 51, 2, 4, '#FDE68A');
+                // Menara Masjid
+                px(14, 52, 6, 36, '#334155');
+                px(15, 48, 4, 4, '#F59E0B');
+                px(52, 56, 5, 32, '#334155');
+                px(53, 53, 3, 3, '#F59E0B');
+                // Jendela masjid menyala hangat
+                px(28, 73, 4, 7, '#FDE68A');
+                px(34, 73, 4, 7, '#FDE68A');
+                px(40, 73, 4, 7, '#FDE68A');
+
+                // 4. Lantai & Meja Kayu Ruang Istirahat TUK
+                px(0, 94, W, 41, '#1E1B18');
+                px(0, 94, W, 3, '#44403C');
+                // Meja Kayu Hangat
+                px(68, 86, 104, 6, '#92400E');
+                px(68, 86, 104, 2, '#B45309');
+                px(76, 92, 6, 22, '#78350F');
+                px(158, 92, 6, 22, '#78350F');
+
+                // 5. Hidangan Makan Siang & Cangkir Kopi/Teh Beruap di Atas Meja
+                // Piring & Hidangan Bento (Kiri Meja)
+                px(86, 81, 24, 5, '#F8FAFC');
+                px(89, 78, 8, 3, '#FEF08A'); // Nasi hangat
+                px(99, 79, 8, 2, '#EA580C'); // Lauk
+                px(101, 77, 4, 2, '#16A34A'); // Sayur
+
+                // Cangkir Kopi / Teh Hangat (Tengah Meja)
+                px(122, 76, 10, 10, '#38BDF8');
+                px(123, 77, 8, 8, '#0284C7');
+                px(132, 78, 3, 5, '#38BDF8'); // Gagang cangkir
+                px(120, 85, 14, 2, '#E2E8F0'); // Tatakan
+
+                // Animasi Uap Panas Naik dari Cangkir & Makanan
+                steamParticles.forEach((sp, idx) => {
+                    sp.progress += 0.012;
+                    if (sp.progress > 1) sp.progress = 0;
+                    const sy = 74 - sp.progress * 18;
+                    const sx = 126 + sp.offsetX * 2 + Math.sin(t * 2 + idx) * 2;
+                    const alpha = (1 - sp.progress) * 0.75;
+                    px(sx, sy, 2, 2, `rgba(248, 250, 252, ${alpha.toFixed(2)})`);
+                });
+
+                // 6. Kucing Pixel Tidur Siang Nyenyak di Sudut Kanan Meja
+                const catBreath = Math.round(Math.sin(t * 1.4));
+                px(144, 80 - (catBreath > 0 ? 1 : 0), 14, 6 + (catBreath > 0 ? 1 : 0), '#F59E0B');
+                px(142, 78, 6, 6, '#FBBF24'); // Kepala kucing
+                px(142, 76, 2, 2, '#D97706'); // Telinga kiri
+                px(146, 76, 2, 2, '#D97706'); // Telinga kanan
+                px(158, 82, 4, 2, '#D97706'); // Ekor
+
+                // Huruf "Zzz" melayang di atas kucing
+                const zOffset = Math.floor((tick * 0.08) % 10);
+                px(140 - Math.floor(zOffset * 0.3), 72 - zOffset, 3, 1, '#FDE68A');
+                px(141 - Math.floor(zOffset * 0.3), 73 - zOffset, 1, 1, '#FDE68A');
+                px(140 - Math.floor(zOffset * 0.3), 74 - zOffset, 3, 1, '#FDE68A');
+
+                isomaAnimFrameId = requestAnimationFrame(drawFrame);
+            };
+
+            isomaAnimFrameId = requestAnimationFrame(drawFrame);
         }
 
         function downloadTemplateCSV() {
@@ -2161,8 +2540,17 @@
         }
 
         /* =====================================================================
-           K. INISIALISASI SAAT HALAMAN SELESAI DIMUAT
+           K. INISIALISASI SAAT HALAMAN SELESAI DIMUAT & SINKRON ANTAR-TAB
         ===================================================================== */
+        window.addEventListener('storage', (e) => {
+            if (e.key === STORAGE_KEY) {
+                loadAppState();
+                applySettingsToUI();
+                renderScheduleTable(false);
+                startAutoPagination();
+            }
+        });
+
         window.addEventListener('DOMContentLoaded', () => {
             loadAppState();
             applySettingsToUI();

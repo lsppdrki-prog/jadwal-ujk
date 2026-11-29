@@ -1,0 +1,2469 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Dashboard Admin & Jadwal UJK - LSP Ratu Kompetensi Indonesia</title>
+
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- SheetJS (Excel Export) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <style>
+        html, body {
+            background-color: #0B1120;
+            color: #F8FAFC;
+            color-scheme: dark;
+        }
+        .bg-grid-pattern {
+            background-color: #0B1120;
+            background-image:
+                linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B1120;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        @media print {
+            body * {
+                visibility: hidden !important;
+            }
+            #print-jadwal-area, #print-jadwal-area * {
+                visibility: visible !important;
+            }
+            #print-jadwal-area {
+                position: fixed !important;
+                inset: 0 !important;
+                width: 100% !important;
+                background: #FFFFFF !important;
+                color: #000000 !important;
+                padding: 16mm !important;
+                z-index: 9999 !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-grid-pattern min-h-screen flex flex-col font-sans antialiased selection:bg-[#38BDF8] selection:text-[#0B1120] overflow-x-hidden pb-24 md:pb-8">
+
+    <!-- =====================================================================
+         LAYAR LOGIN ADMIN LSP RATU KOMPETENSI INDONESIA
+    ====================================================================== -->
+    <div id="admin-login-screen" class="fixed inset-0 z-50 bg-[#0B1120] bg-grid-pattern flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-[#111827] border-2 border-[#1E3A8A] rounded-3xl p-6 sm:p-8 shadow-[0_24px_64px_rgba(2,6,23,0.9)] space-y-5">
+            <div class="text-center space-y-2">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#1E3A8A] to-[#0284C7] border-2 border-[#38BDF8] flex items-center justify-center text-[#FFFFFF] mx-auto shadow-lg">
+                    <i class="fa-solid fa-shield-halved text-2xl"></i>
+                </div>
+                <span class="inline-block px-2.5 py-0.5 rounded bg-[#1E3A8A]/80 text-[#93C5FD] border border-[#3B82F6]/40 text-[10px] font-extrabold uppercase tracking-wider">
+                    PORTAL ADMIN JADWAL UJK
+                </span>
+                <h1 class="text-lg sm:text-xl font-black text-[#F8FAFC]">
+                    LSP Ratu Kompetensi Indonesia
+                </h1>
+                <p class="text-xs text-[#94A3B8]">
+                    Silakan masuk untuk mengelola Jadwal UJK, Master TUK & Asesor, serta sinkronisasi Layar TV.
+                </p>
+            </div>
+
+            <form id="admin-login-form" onsubmit="handleAdminLogin(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-[#CBD5E1] mb-1">Username Admin</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B] text-xs"></i>
+                        <input type="text" id="login-username" required autocomplete="username" placeholder="Masukkan username admin" class="w-full min-h-[46px] bg-[#0B1120] border border-[#334155] rounded-xl pl-9 pr-3 py-2 text-sm text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-[#CBD5E1] mb-1">Kata Sandi / PIN</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B] text-xs"></i>
+                        <input type="password" id="login-password" required autocomplete="current-password" placeholder="Masukkan kata sandi" class="w-full min-h-[46px] bg-[#0B1120] border border-[#334155] rounded-xl pl-9 pr-10 py-2 text-sm text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]">
+                        <button type="button" onclick="toggleLoginPasswordVisibility()" aria-label="Tampilkan Kata Sandi" class="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#F8FAFC] cursor-pointer">
+                            <i id="login-eye-icon" class="fa-regular fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="login-error-box" class="hidden rounded-xl bg-[#881337]/60 border border-[#FB7185] px-3 py-2 text-xs font-bold text-[#FFE4E6]">
+                    Username atau kata sandi tidak sesuai.
+                </div>
+
+                <button type="submit" class="w-full min-h-[48px] rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-[#FFFFFF] font-black text-sm shadow-lg transition cursor-pointer">
+                    <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Masuk ke Dashboard Admin
+                </button>
+            </form>
+
+            <div class="pt-3 border-t border-[#283548] flex items-center justify-between text-[11px] text-[#94A3B8]">
+                <span><i class="fa-solid fa-lock text-[#38BDF8] mr-1"></i>Akses Khusus Admin LSP</span>
+                <a href="index.html" target="_blank" class="text-[#38BDF8] hover:underline font-bold">
+                    <i class="fa-solid fa-tv mr-1"></i>Lihat Layar TV
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- HEADER UTAMA DASHBOARD ADMIN -->
+    <header class="sticky top-0 z-30 bg-[#111827]/95 backdrop-blur-md border-b-2 border-[#1E3A8A] px-3.5 sm:px-6 py-3 shadow-[0_8px_24px_rgba(2,6,23,0.75)]">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+            <!-- Identitas Lembaga -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-[#1E3A8A] to-[#0284C7] border border-[#38BDF8]/60 flex items-center justify-center text-[#FFFFFF] shadow shrink-0">
+                    <i class="fa-solid fa-shield-halved text-lg sm:text-xl"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded bg-[#1E3A8A] text-[#EFF6FF] border border-[#3B82F6]/40 text-[10px] font-extrabold uppercase tracking-wider">
+                            ADMIN JADWAL UJK
+                        </span>
+                        <span id="sync-tv-indicator" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold text-[#34D399]">
+                            <span class="w-2 h-2 rounded-full bg-[#34D399] animate-pulse"></span>
+                            Sinkron TV Aktif
+                        </span>
+                    </div>
+                    <h1 class="text-sm sm:text-xl font-black text-[#F8FAFC] truncate mt-0.5">
+                        LSP Ratu Kompetensi Indonesia
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Navigasi Tab Desktop -->
+            <nav class="hidden md:flex items-center gap-1.5 bg-[#0B1120] p-1.5 rounded-2xl border border-[#283548]">
+                <button type="button" id="desk-tab-jadwal" onclick="switchAdminTab('jadwal')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#1E3A8A] text-[#FFFFFF]">
+                    <i class="fa-regular fa-calendar-days mr-1.5 text-[#38BDF8]"></i> Jadwal UJK
+                </button>
+                <button type="button" id="desk-tab-master" onclick="switchAdminTab('master')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer text-[#94A3B8] hover:text-[#F8FAFC]">
+                    <i class="fa-solid fa-database mr-1.5 text-[#A78BFA]"></i> Master TUK & Asesor
+                </button>
+                <button type="button" id="desk-tab-settings" onclick="switchAdminTab('settings')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer text-[#94A3B8] hover:text-[#F8FAFC]">
+                    <i class="fa-solid fa-sliders mr-1.5 text-[#FBBF24]"></i> Setelan & WA
+                </button>
+            </nav>
+
+            <!-- Tombol Aksi Cepat Kanan -->
+            <div class="flex items-center gap-2 shrink-0">
+                <a href="index.html" target="_blank" title="Buka Layar Display TV di Tab Baru" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#0B1120] hover:bg-[#1E3A8A] text-[#38BDF8] border border-[#38BDF8]/50 text-xs font-extrabold transition min-h-[42px]">
+                    <i class="fa-solid fa-tv"></i>
+                    <span class="hidden lg:inline">Layar TV</span>
+                </a>
+                <button type="button" onclick="openScheduleModal()" class="hidden md:inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-[#FFFFFF] text-xs font-black shadow transition cursor-pointer min-h-[42px]">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Tambah Jadwal</span>
+                </button>
+                <button type="button" onclick="handleAdminLogout()" title="Kunci / Keluar dari Dashboard Admin" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#1E293B] hover:bg-[#881337] text-[#FDA4AF] hover:text-[#FFFFFF] border border-[#334155] text-xs font-extrabold transition cursor-pointer min-h-[42px]">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span class="hidden sm:inline">Keluar</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-5">
+
+        <!-- KARTU RINGKASAN STATISTIK -->
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="bg-[#111827] border border-[#283548] rounded-2xl p-3.5 sm:p-4">
+                <div class="flex items-center justify-between text-[#94A3B8] text-xs font-bold">
+                    <span>Jadwal TUK Aktif</span>
+                    <i class="fa-solid fa-building-user text-[#38BDF8]"></i>
+                </div>
+                <div id="stat-total-tuk" class="font-mono text-2xl sm:text-3xl font-black text-[#F8FAFC] mt-1">0</div>
+                <div class="text-[11px] text-[#64748B] mt-0.5">Sesuai filter tanggal</div>
+            </div>
+
+            <div class="bg-[#111827] border border-[#283548] rounded-2xl p-3.5 sm:p-4">
+                <div class="flex items-center justify-between text-[#94A3B8] text-xs font-bold">
+                    <span>Total Asesi</span>
+                    <i class="fa-solid fa-users text-[#60A5FA]"></i>
+                </div>
+                <div id="stat-total-asesi" class="font-mono text-2xl sm:text-3xl font-black text-[#38BDF8] mt-1">0</div>
+                <div class="text-[11px] text-[#64748B] mt-0.5">Peserta UJK terjadwal</div>
+            </div>
+
+            <div class="bg-[#111827] border border-[#283548] rounded-2xl p-3.5 sm:p-4">
+                <div class="flex items-center justify-between text-[#94A3B8] text-xs font-bold">
+                    <span>Master TUK & Asesor</span>
+                    <i class="fa-solid fa-database text-[#A78BFA]"></i>
+                </div>
+                <div id="stat-master-summary" class="font-mono text-2xl sm:text-3xl font-black text-[#A78BFA] mt-1">0 / 0</div>
+                <div class="text-[11px] text-[#64748B] mt-0.5">TUK & Asesor terdaftar</div>
+            </div>
+        </section>
+
+        <!-- BILAH FILTER TANGGAL & PENCARIAN BERSAMA -->
+        <section class="bg-[#111827] border border-[#283548] rounded-2xl p-3.5 sm:p-4 space-y-3">
+            <div class="flex flex-col md:flex-row items-stretch md:items-center gap-2.5">
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B] text-xs"></i>
+                    <input type="text" id="admin-search-input" oninput="handleAdminFilterChange()" placeholder="Cari Nama TUK, Skema, atau Asesor..." class="w-full min-h-[42px] bg-[#0B1120] border border-[#334155] rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]">
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <select id="admin-date-filter" onchange="handleAdminFilterChange()" class="flex-1 md:w-56 min-h-[42px] bg-[#0B1120] border border-[#334155] rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8] cursor-pointer">
+                        <option value="last_2_days" selected>2 Hari ke Belakang</option>
+                        <option value="last_2_3_days">2 - 3 Hari ke Belakang</option>
+                        <option value="last_3_days">3 Hari ke Belakang</option>
+                        <option value="today">Hari Ini Saja</option>
+                        <option value="today_tomorrow">Hari Ini & Besok</option>
+                        <option value="all">Semua Tanggal UJK</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="pt-2.5 border-t border-[#283548] grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-end gap-2">
+                <button type="button" onclick="syncFromGoogleSheetAdmin(true)" class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#0B1120] hover:bg-[#1E3A8A] text-[#38BDF8] border border-[#38BDF8]/50 text-xs font-extrabold transition cursor-pointer min-h-[42px]">
+                    <i id="admin-sync-icon" class="fa-solid fa-arrows-rotate"></i>
+                    <span>Sync Sheets</span>
+                </button>
+                <button type="button" onclick="printJadwalReport()" class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#1E3A8A] hover:bg-[#2563EB] text-[#FFFFFF] border border-[#60A5FA]/50 text-xs font-extrabold transition cursor-pointer min-h-[42px]">
+                    <i class="fa-solid fa-print"></i>
+                    <span>Print Jadwal</span>
+                </button>
+                <button type="button" onclick="exportJadwalToExcel()" class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#064E3B] hover:bg-[#047857] text-[#A7F3D0] border border-[#34D399]/50 text-xs font-extrabold transition cursor-pointer min-h-[42px]">
+                    <i class="fa-solid fa-file-excel"></i>
+                    <span>Ekspor Jadwal</span>
+                </button>
+                <button type="button" onclick="sendWhatsAppDailyReport(false)" class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#15803D] hover:bg-[#166534] text-[#FFFFFF] border border-[#4ADE80]/50 text-xs font-extrabold transition cursor-pointer min-h-[42px]">
+                    <i class="fa-brands fa-whatsapp text-sm"></i>
+                    <span>Kirim WA</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             TAB 1: KELOLA JADWAL UJK (SINKRON DENGAN DISPLAY TV)
+        ================================================================== -->
+        <section id="panel-jadwal" class="space-y-4">
+            <div class="flex items-center justify-between bg-[#111827]/70 border border-[#283548] rounded-xl px-4 py-2.5">
+                <h2 class="text-xs sm:text-sm font-black text-[#F8FAFC] uppercase tracking-wider flex items-center gap-2">
+                    <i class="fa-regular fa-calendar-check text-[#38BDF8]"></i> Daftar Jadwal UJK Aktif
+                </h2>
+                <span id="jadwal-count-badge" class="text-xs font-mono font-extrabold px-3 py-1 rounded-lg bg-[#1E3A8A]/70 text-[#BFDBFE] border border-[#3B82F6]/40">
+                    0 Jadwal
+                </span>
+            </div>
+
+            <div id="admin-schedule-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <!-- Kartu jadwal dirender oleh JS -->
+            </div>
+        </section>
+
+        <!-- =================================================================
+             TAB 2: DATA MASTER TUK & ASESOR KOMPETENSI
+        ================================================================== -->
+        <section id="panel-master" class="hidden space-y-5">
+            <!-- Bilah Ekspor / Impor Template Excel Master Data -->
+            <div class="bg-[#111827] border-2 border-[#283548] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-[#064E3B] text-[#34D399] border border-[#34D399]/50 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-file-excel text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xs sm:text-sm font-black text-[#F8FAFC] uppercase tracking-wider">Template & Impor Excel Master Data</h3>
+                        <p class="text-[11px] text-[#94A3B8]">Unduh template Excel (Sheet <strong class="text-[#38BDF8]">Master_TUK</strong> & <strong class="text-[#A78BFA]">Master_Asesor</strong>) atau unggah file Excel untuk mengisi massal.</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="downloadMasterExcelTemplate()" class="flex-1 sm:flex-none min-h-[42px] px-3.5 py-2 rounded-xl bg-[#1E3A8A] hover:bg-[#2563EB] text-[#FFFFFF] border border-[#60A5FA]/50 text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Template Excel</span>
+                    </button>
+                    <button type="button" onclick="exportMasterDataToExcel()" class="flex-1 sm:flex-none min-h-[42px] px-3.5 py-2 rounded-xl bg-[#064E3B] hover:bg-[#047857] text-[#A7F3D0] border border-[#34D399]/50 text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-file-export"></i>
+                        <span>Ekspor Master</span>
+                    </button>
+                    <label for="master-excel-upload" class="flex-1 sm:flex-none min-h-[42px] px-3.5 py-2 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-[#FFFFFF] text-xs font-black transition cursor-pointer flex items-center justify-center gap-1.5 shadow">
+                        <i class="fa-solid fa-file-import"></i>
+                        <span>Impor Excel</span>
+                        <input type="file" id="master-excel-upload" accept=".xlsx,.xls,.csv" onchange="importMasterDataFromExcel(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <!-- KOLOM KIRI: DATA MASTER TUK -->
+                <div class="bg-[#111827] border-2 border-[#283548] rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-[#283548]">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-[#1E3A8A] text-[#38BDF8] border border-[#38BDF8]/40 flex items-center justify-center">
+                                <i class="fa-solid fa-building-user"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-sm font-black text-[#F8FAFC] uppercase tracking-wider">Data Master TUK</h2>
+                                <p class="text-[11px] text-[#94A3B8]">Tempat Uji Kompetensi (Sewaktu / Mandiri)</p>
+                            </div>
+                        </div>
+                        <span id="master-tuk-count" class="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-[#0B1120] text-[#38BDF8] border border-[#334155]">0 TUK</span>
+                    </div>
+
+                    <!-- Form Tambah / Edit TUK -->
+                    <form id="master-tuk-form" onsubmit="saveMasterTuk(event)" class="bg-[#0B1120] border border-[#283548] rounded-2xl p-3.5 space-y-3">
+                        <input type="hidden" id="master-tuk-id">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <div class="sm:col-span-2">
+                                <label class="block text-[11px] font-bold text-[#CBD5E1] mb-1">Nama TUK / Ruang Praktik</label>
+                                <input type="text" id="master-tuk-name" required placeholder="Contoh: TUK Sewaktu Ruang Praktik 01" class="w-full min-h-[40px] bg-[#111827] border border-[#334155] rounded-xl px-3 py-1.5 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-[#CBD5E1] mb-1">Jenis TUK</label>
+                                <select id="master-tuk-type" class="w-full min-h-[40px] bg-[#111827] border border-[#334155] rounded-xl px-2.5 py-1.5 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]">
+                                    <option value="TUK Sewaktu">TUK Sewaktu</option>
+                                    <option value="TUK Mandiri">TUK Mandiri</option>
+                                    <option value="TUK Tempat Kerja">TUK Tempat Kerja</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-[#CBD5E1] mb-1">Lokasi / Keterangan Ruang (Opsional)</label>
+                            <input type="text" id="master-tuk-address" placeholder="Contoh: Gedung Utama Lt. 1 - Cilacap" class="w-full min-h-[40px] bg-[#111827] border border-[#334155] rounded-xl px-3 py-1.5 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]">
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="submit" id="btn-save-master-tuk" class="flex-1 min-h-[40px] rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-[#FFFFFF] font-black text-xs transition cursor-pointer">
+                                <i class="fa-solid fa-plus mr-1"></i> Simpan Data TUK
+                            </button>
+                            <button type="button" id="btn-cancel-master-tuk" onclick="resetMasterTukForm()" class="hidden min-h-[40px] px-3 rounded-xl bg-[#1E293B] text-[#CBD5E1] font-bold text-xs cursor-pointer">
+                                Batal
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Daftar Master TUK -->
+                    <div id="master-tuk-list" class="space-y-2 max-h-[420px] overflow-y-auto pr-1">
+                        <!-- List TUK dirender JS -->
+                    </div>
+                </div>
+
+                <!-- KOLOM KANAN: DATA MASTER ASESOR KOMPETENSI -->
+                <div class="bg-[#111827] border-2 border-[#283548] rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-[#283548]">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-[#312E81] text-[#A78BFA] border border-[#A78BFA]/40 flex items-center justify-center">
+                                <i class="fa-solid fa-user-tie"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-sm font-black text-[#F8FAFC] uppercase tracking-wider">Data Master Asesor</h2>
+                                <p class="text-[11px] text-[#94A3B8]">Asesor Kompetensi Tersertifikasi BNSP</p>
+                            </div>
+                        </div>
+                        <span id="master-assessor-count" class="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-[#0B1120] text-[#A78BFA] border border-[#334155]">0 Asesor</span>
+                    </div>
+
+                    <!-- Form Tambah / Edit Asesor -->
+                    <form id="master-assessor-form" onsubmit="saveMasterAssessor(event)" class="bg-[#0B1120] border border-[#283548] rounded-2xl p-3.5 space-y-3">
+                        <input type="hidden" id="master-assessor-id">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <div class="sm:col-span-2">
+                                <label class="block text-[11px] font-bold text-[#CBD5E1] mb-1">Nama Lengkap & Gelar Asesor</label>
+                                <input type="text" id="master-assessor-name" required placeholder="Contoh: Ir. Budi Santoso, M.Kom." class="w-full min-h-[40px] bg-[#111827] border border-[#334155] rounded-xl px-3 py-1.5 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#A78BFA]">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-[#CBD5E1] mb-1">No. MET / Reg</label>
+                                <input type="text" id="master-assessor-reg" placeholder="MET.000.001234" class="w-full min-h-[40px] bg-[#111827] border border-[#334155] rounded-xl px-3 py-1.5 text-xs font-mono text-[#F8FAFC] focus:outline-none focus:border-[#A78BFA]">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-[#CBD5E1] mb-1">Bidang Skema Kompetensi</label>
+                            <select id="master-assessor-scheme" class="w-full min-h-[40px] bg-[#111827] border border-[#334155] rounded-xl px-3 py-1.5 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#A78BFA]">
+                                <option value="Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)">Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)</option>
+                                <option value="Housekeeper">Housekeeper</option>
+                                <option value="Caretaker 1">Caretaker 1</option>
+                                <option value="Babysitter 1">Babysitter 1</option>
+                            </select>
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="submit" id="btn-save-master-assessor" class="flex-1 min-h-[40px] rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-[#FFFFFF] font-black text-xs transition cursor-pointer">
+                                <i class="fa-solid fa-user-plus mr-1"></i> Simpan Data Asesor
+                            </button>
+                            <button type="button" id="btn-cancel-master-assessor" onclick="resetMasterAssessorForm()" class="hidden min-h-[40px] px-3 rounded-xl bg-[#1E293B] text-[#CBD5E1] font-bold text-xs cursor-pointer">
+                                Batal
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Daftar Master Asesor -->
+                    <div id="master-assessor-list" class="space-y-2 max-h-[420px] overflow-y-auto pr-1">
+                        <!-- List Asesor dirender JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             TAB 3: PENGATURAN DISPLAY TV, GOOGLE SHEETS & WHATSAPP OTOMATIS
+        ================================================================== -->
+        <section id="panel-settings" class="hidden space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <!-- Kartu 1: Koneksi Google Sheets -->
+                <div class="bg-[#111827] border-2 border-[#283548] rounded-2xl p-4 sm:p-5 space-y-3.5">
+                    <div class="flex items-center justify-between pb-2.5 border-b border-[#283548]">
+                        <h3 class="text-sm font-black text-[#F8FAFC] uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-table text-[#38BDF8]"></i> 1. Koneksi Google Sheets
+                        </h3>
+                        <span id="admin-gsheet-status-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded bg-[#0B1120] text-[#94A3B8] border border-[#334155]">
+                            Belum Terhubung
+                        </span>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-[#CBD5E1] mb-1">URL Google Sheets (Publik / Siapa saja memiliki link)</label>
+                        <input type="url" id="admin-gsheet-url" placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full min-h-[44px] bg-[#0B1120] border border-[#334155] rounded-xl px-3 py-2 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-[#CBD5E1] mb-1">Nama Tab Sheet</label>
+                            <input type="text" id="admin-gsheet-sheet" value="Jadwal_UJK" class="w-full min-h-[44px] bg-[#0B1120] border border-[#334155] rounded-xl px-3 py-2 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-[#CBD5E1] mb-1">Interval Auto-Sync</label>
+                            <select id="admin-gsheet-interval" class="w-full min-h-[44px] bg-[#0B1120] border border-[#334155] rounded-xl px-3 py-2 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]">
+                                <option value="10">Setiap 10 Detik</option>
+                                <option value="30">Setiap 30 Detik</option>
+                                <option value="60">Setiap 1 Menit</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button type="button" onclick="saveAdminGsheetSettings()" class="flex-1 min-h-[44px] bg-[#0284C7] hover:bg-[#0369A1] text-[#FFFFFF] font-black text-xs py-2.5 px-4 rounded-xl transition cursor-pointer">
+                            <i class="fa-solid fa-link mr-1.5"></i> Simpan & Tarik Data Sheets
+                        </button>
+                        <button type="button" onclick="resetDemoSchedules()" class="min-h-[44px] bg-[#0B1120] hover:bg-[#1E293B] text-[#CBD5E1] border border-[#334155] font-bold text-xs py-2.5 px-3.5 rounded-xl transition cursor-pointer">
+                            Reset Contoh
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kartu 2: Kontrol Layar Display TV -->
+                <div class="bg-[#111827] border-2 border-[#283548] rounded-2xl p-4 sm:p-5 space-y-3.5">
+                    <div class="flex items-center justify-between pb-2.5 border-b border-[#283548]">
+                        <h3 class="text-sm font-black text-[#F8FAFC] uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-tv text-[#38BDF8]"></i> 2. Kontrol Tampilan Layar TV
+                        </h3>
+                        <span class="text-[11px] font-bold text-[#38BDF8]">Real-Time Sync</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-[#CBD5E1] mb-1">Badge Lembaga</label>
+                            <input type="text" id="admin-set-badge" class="w-full min-h-[42px] bg-[#0B1120] border border-[#334155] rounded-xl px-3 py-2 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-[#CBD5E1] mb-1">Judul Utama Papan TV</label>
+                            <input type="text" id="admin-set-title" class="w-full min-h-[42px] bg-[#0B1120] border border-[#334155] rounded-xl px-3 py-2 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-[#CBD5E1] mb-1">Subjudul Header</label>
+                        <input type="text" id="admin-set-subtitle" class="w-full min-h-[42px] bg-[#0B1120] border border-[#334155] rounded-xl px-3 py-2 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-[#CBD5E1] mb-1">Baris per Halaman TV</label>
+                            <select id="admin-set-rows" class="w-full min-h-[42px] bg-[#0B1120] border border-[#334155] rounded-xl px-3 py-2 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]">
+                                <option value="3">3 Baris</option>
+                                <option value="4">4 Baris (Ideal)</option>
+                                <option value="5">5 Baris</option>
+                                <option value="6">6 Baris</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-[#CBD5E1] mb-1">Durasi Auto-Slide TV</label>
+                            <select id="admin-set-slide" class="w-full min-h-[42px] bg-[#0B1120] border border-[#334155] rounded-xl px-3 py-2 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]">
+                                <option value="8">8 Detik</option>
+                                <option value="10">10 Detik</option>
+                                <option value="15">15 Detik</option>
+                                <option value="20">20 Detik</option>
+                                <option value="0">Matikan Auto-Slide</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-[#CBD5E1] mb-1">Teks Berjalan (Running Text Bawah TV)</label>
+                        <textarea id="admin-set-running" rows="2" class="w-full bg-[#0B1120] border border-[#334155] rounded-xl px-3 py-2 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]"></textarea>
+                    </div>
+
+                    <button type="button" onclick="saveAdminDisplaySettings()" class="w-full min-h-[46px] bg-[#0284C7] hover:bg-[#0369A1] text-[#FFFFFF] font-black text-xs sm:text-sm py-3 px-4 rounded-xl transition cursor-pointer shadow">
+                        <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Pengaturan & Sinkronkan ke TV
+                    </button>
+                </div>
+
+                <!-- Kartu 3: Laporan Otomatis Tanpa Sentuhan ke WhatsApp (Fonnte / Wablas / Webhook) -->
+                <div class="lg:col-span-2 bg-[#111827] border-2 border-[#283548] rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#283548]">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-[#064E3B] text-[#34D399] border border-[#34D399]/40 flex items-center justify-center">
+                                <i class="fa-brands fa-whatsapp text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-black text-[#F8FAFC] uppercase tracking-wider">3. Laporan Otomatis Tanpa Sentuhan (WhatsApp API)</h3>
+                                <p class="text-[11px] text-[#94A3B8]">Kirim rekap jadwal pelaksanaan UJK otomatis via Fonnte / Wablas / Webhook</p>
+                            </div>
+                        </div>
+                        <span id="wa-gateway-status-badge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-[#0B1120] text-[#94A3B8] border border-[#334155]">
+                            Belum Aktif
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-[#CBD5E1] mb-1">Provider WhatsApp Gateway</label>
+                            <select id="wa-provider-select" onchange="handleWaProviderChange()" class="w-full min-h-[44px] bg-[#0B1120] border border-[#334155] rounded-xl px-3 py-2 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#34D399]">
+                                <option value="fonnte">Fonnte API (api.fonnte.com)</option>
+                                <option value="wablas">Wablas API (wablas.com)</option>
+                                <option value="webhook">Custom Webhook / Google Apps Script</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-[#CBD5E1] mb-1">Nomor WA Tujuan / ID Grup</label>
+                            <input type="text" id="wa-target-input" placeholder="6281328971444 atau 120363xxx@g.us" class="w-full min-h-[44px] bg-[#0B1120] border border-[#334155] rounded-xl px-3 py-2 text-xs text-[#F8FAFC] font-mono focus:outline-none focus:border-[#34D399]">
+                        </div>
+                        <div>
+                            <label id="wa-token-label" class="block text-xs font-bold text-[#CBD5E1] mb-1">API Token / Authorization Key</label>
+                            <input type="password" id="wa-token-input" placeholder="Masukkan token API Fonnte / Wablas" class="w-full min-h-[44px] bg-[#0B1120] border border-[#334155] rounded-xl px-3 py-2 text-xs text-[#F8FAFC] font-mono focus:outline-none focus:border-[#34D399]">
+                        </div>
+                    </div>
+
+                    <div id="wa-custom-endpoint-wrap" class="hidden">
+                        <label class="block text-xs font-bold text-[#CBD5E1] mb-1">URL Endpoint Custom Webhook / Wablas Domain</label>
+                        <input type="url" id="wa-endpoint-input" placeholder="https://solo.wablas.com/api/send-message atau URL Google Apps Script" class="w-full min-h-[44px] bg-[#0B1120] border border-[#334155] rounded-xl px-3 py-2 text-xs text-[#F8FAFC] font-mono focus:outline-none focus:border-[#34D399]">
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-[#0B1120] border border-[#283548] rounded-xl p-3">
+                        <div>
+                            <label class="block text-xs font-bold text-[#CBD5E1] mb-1">Mode Pengiriman Otomatis</label>
+                            <select id="wa-auto-mode" class="w-full min-h-[42px] bg-[#111827] border border-[#334155] rounded-xl px-3 py-2 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#34D399]">
+                                <option value="daily_time">Otomatis Setiap Jam Terjadwal</option>
+                                <option value="daily_and_schedule">Jam Terjadwal + Saat Simpan Jadwal Baru</option>
+                                <option value="off">Nonaktif (Kirim Manual Saja)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-[#CBD5E1] mb-1">Jam Kirim Otomatis Harian (WIB)</label>
+                            <input type="time" id="wa-schedule-time" value="15:30" class="w-full min-h-[42px] bg-[#111827] border border-[#334155] rounded-xl px-3 py-2 text-xs text-[#F8FAFC] font-mono focus:outline-none focus:border-[#34D399]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-[#CBD5E1] mb-1">Cakupan Data Laporan</label>
+                            <select id="wa-report-scope" class="w-full min-h-[42px] bg-[#111827] border border-[#334155] rounded-xl px-3 py-2 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#34D399]">
+                                <option value="today">Khusus Jadwal Hari Ini</option>
+                                <option value="filter">Sesuai Filter Tanggal Aktif (2 Hari Terakhir)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-between gap-2.5 pt-1">
+                        <div id="wa-last-sent-info" class="text-[11px] font-mono text-[#94A3B8]">
+                            Log Terakhir: Belum ada pengiriman otomatis
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="saveWhatsAppSettings()" class="flex-1 sm:flex-none min-h-[44px] px-4 py-2.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-[#FFFFFF] font-black text-xs transition cursor-pointer">
+                                <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Konfigurasi WA
+                            </button>
+                            <button type="button" onclick="sendWhatsAppDailyReport(false)" class="flex-1 sm:flex-none min-h-[44px] px-4 py-2.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-[#FFFFFF] font-black text-xs transition cursor-pointer shadow">
+                                <i class="fa-solid fa-paper-plane mr-1.5"></i> Tes Kirim Laporan Sekarang
+                            </button>
+                            <button type="button" onclick="copyGoogleAppsScriptWa()" class="flex-1 sm:flex-none min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#1E293B] hover:bg-[#334155] text-[#CBD5E1] border border-[#334155] font-bold text-xs transition cursor-pointer">
+                                <i class="fa-solid fa-code mr-1.5 text-[#38BDF8]"></i> Salin Script Cloud 24 Jam
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kartu 4: Keamanan Akun Login Admin -->
+                <div class="lg:col-span-2 bg-[#111827] border-2 border-[#283548] rounded-2xl p-4 sm:p-5 space-y-3.5">
+                    <div class="flex items-center justify-between pb-2.5 border-b border-[#283548]">
+                        <h3 class="text-sm font-black text-[#F8FAFC] uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-key text-[#FBBF24]"></i> 4. Keamanan Akun & Kata Sandi Login Admin
+                        </h3>
+                        <span class="text-[11px] font-bold text-[#34D399]">Proteksi Aktif</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                        <div>
+                            <label class="block text-xs font-bold text-[#CBD5E1] mb-1">Username Admin Baru</label>
+                            <input type="text" id="admin-auth-username" class="w-full min-h-[42px] bg-[#0B1120] border border-[#334155] rounded-xl px-3 py-2 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#FBBF24]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-[#CBD5E1] mb-1">Kata Sandi / PIN Baru</label>
+                            <input type="text" id="admin-auth-password" class="w-full min-h-[42px] bg-[#0B1120] border border-[#334155] rounded-xl px-3 py-2 text-xs font-mono text-[#F8FAFC] focus:outline-none focus:border-[#FBBF24]">
+                        </div>
+                        <div>
+                            <button type="button" onclick="saveAdminAuthCredentials()" class="w-full min-h-[42px] rounded-xl bg-[#D97706] hover:bg-[#B45309] text-[#FFFFFF] font-black text-xs transition cursor-pointer">
+                                <i class="fa-solid fa-shield-check mr-1.5"></i> Perbarui Akun Login
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- NAVIGASI BOTTOM BAR KHUSUS HP (THUMB-ZONE) -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#111827]/95 backdrop-blur-md border-t-2 border-[#1E3A8A] px-1.5 py-2 grid grid-cols-4 gap-1.5 shadow-[0_-8px_24px_rgba(2,6,23,0.85)]">
+        <button type="button" id="mob-tab-jadwal" onclick="switchAdminTab('jadwal')" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-[#1E3A8A] text-[#FFFFFF] text-[10px] font-extrabold transition">
+            <i class="fa-regular fa-calendar-days text-sm mb-0.5 text-[#38BDF8]"></i>
+            <span>Jadwal</span>
+        </button>
+        <button type="button" id="mob-tab-master" onclick="switchAdminTab('master')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[#94A3B8] text-[10px] font-extrabold transition">
+            <i class="fa-solid fa-database text-sm mb-0.5 text-[#A78BFA]"></i>
+            <span>Master</span>
+        </button>
+        <button type="button" id="mob-tab-settings" onclick="switchAdminTab('settings')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[#94A3B8] text-[10px] font-extrabold transition">
+            <i class="fa-solid fa-sliders text-sm mb-0.5 text-[#FBBF24]"></i>
+            <span>Setelan</span>
+        </button>
+        <button type="button" onclick="openScheduleModal()" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-[#0284C7] text-[#FFFFFF] text-[10px] font-black shadow transition">
+            <i class="fa-solid fa-plus text-sm mb-0.5"></i>
+            <span>+ Jadwal</span>
+        </button>
+    </nav>
+
+    <!-- =====================================================================
+         MODAL TAMBAH / EDIT JADWAL UJK (TERINTEGRASI MASTER TUK & ASESOR)
+    ====================================================================== -->
+    <div id="schedule-modal" class="hidden fixed inset-0 z-50 bg-[#020617]/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="w-full max-w-xl bg-[#111827] border-t-2 sm:border-2 border-[#38BDF8] rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-[#283548]">
+                <h3 id="schedule-modal-title" class="text-base sm:text-lg font-black text-[#F8FAFC]">
+                    Tambah Jadwal UJK Baru
+                </h3>
+                <button type="button" onclick="closeScheduleModal()" class="w-10 h-10 rounded-xl bg-[#1E293B] text-[#F8FAFC] flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="schedule-form" onsubmit="saveScheduleForm(event)" class="mt-4 space-y-3.5">
+                <input type="hidden" id="form-schedule-id">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-[#CBD5E1] mb-1">Tanggal Pelaksanaan UJK</label>
+                        <input type="date" id="form-schedule-date" required class="w-full min-h-[44px] bg-[#0B1120] border border-[#334155] rounded-xl px-3 py-2 text-sm text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#CBD5E1] mb-1">Pilih dari Master TUK</label>
+                        <select id="form-master-tuk-select" onchange="handleFormMasterTukSelect()" class="w-full min-h-[44px] bg-[#0B1120] border border-[#38BDF8]/50 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-[#38BDF8] focus:outline-none focus:border-[#38BDF8]">
+                            <option value="">-- Pilih Master TUK / Ketik Manual --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-[#CBD5E1] mb-1">Nama TUK / Ruang Praktik</label>
+                    <input type="text" id="form-schedule-tuk" required placeholder="Contoh: TUK Sewaktu Ruang Praktik 01" class="w-full min-h-[44px] bg-[#0B1120] border border-[#334155] rounded-xl px-3 py-2 text-sm text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]">
+                </div>
+
+                <!-- Pilihan Skema & Jumlah Asesi -->
+                <div class="bg-[#0B1120] border border-[#283548] rounded-2xl p-3.5 space-y-2.5">
+                    <div class="text-xs font-extrabold text-[#38BDF8] uppercase tracking-wider">
+                        Skema Sertifikasi & Jumlah Asesi
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div class="bg-[#111827] border border-[#334155] rounded-xl p-2.5">
+                            <label class="block text-xs font-extrabold text-[#93C5FD] mb-1">Housekeeper</label>
+                            <input type="number" id="form-asesi-housekeeper" min="0" value="0" class="w-full min-h-[40px] bg-[#0B1120] border border-[#334155] rounded-lg px-2.5 py-1.5 text-sm font-mono font-bold text-[#F8FAFC]">
+                        </div>
+                        <div class="bg-[#111827] border border-[#334155] rounded-xl p-2.5">
+                            <label class="block text-xs font-extrabold text-[#6EE7B7] mb-1">Caretaker 1</label>
+                            <input type="number" id="form-asesi-caretaker" min="0" value="0" class="w-full min-h-[40px] bg-[#0B1120] border border-[#334155] rounded-lg px-2.5 py-1.5 text-sm font-mono font-bold text-[#F8FAFC]">
+                        </div>
+                        <div class="bg-[#111827] border border-[#334155] rounded-xl p-2.5">
+                            <label class="block text-xs font-extrabold text-[#FDA4AF] mb-1">Babysitter 1</label>
+                            <input type="number" id="form-asesi-babysitter" min="0" value="0" class="w-full min-h-[40px] bg-[#0B1120] border border-[#334155] rounded-lg px-2.5 py-1.5 text-sm font-mono font-bold text-[#F8FAFC]">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pilih Cepat dari Master Asesor (Dropdown Terurut A-Z) -->
+                <div class="bg-[#0B1120] border border-[#283548] rounded-2xl p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label for="form-master-assessor-select" class="text-xs font-extrabold text-[#A78BFA] uppercase tracking-wider">
+                            <i class="fa-solid fa-user-check mr-1"></i> Pilih dari Master Asesor (Urut A–Z)
+                        </label>
+                        <span class="text-[10px] text-[#94A3B8]">Pilih untuk menambahkan</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <select id="form-master-assessor-select" onchange="handleFormMasterAssessorSelect()" class="flex-1 min-h-[42px] bg-[#111827] border border-[#A78BFA]/50 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-[#DDD6FE] focus:outline-none focus:border-[#A78BFA] cursor-pointer">
+                            <option value="">-- Pilih Asesor dari Master Data --</option>
+                        </select>
+                        <button type="button" onclick="handleFormMasterAssessorSelect()" class="min-h-[42px] px-3.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-[#FFFFFF] text-xs font-black transition cursor-pointer shrink-0">
+                            <i class="fa-solid fa-plus mr-1"></i> Tambah
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Nama Asesor -->
+                <div>
+                    <label class="block text-xs font-bold text-[#CBD5E1] mb-1">Daftar Asesor Kompetensi Terpilih (Pisahkan dengan baris baru)</label>
+                    <textarea id="form-schedule-assessors" rows="3" required oninput="populateFormMasterAssessorDropdown()" placeholder="Ir. Budi Santoso, M.Kom.&#10;Dr. Siti Aminah, S.T., M.T." class="w-full bg-[#0B1120] border border-[#334155] rounded-xl px-3 py-2 text-sm text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]"></textarea>
+                </div>
+
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" onclick="closeScheduleModal()" class="flex-1 min-h-[46px] rounded-xl bg-[#1E293B] text-[#CBD5E1] font-bold text-xs sm:text-sm cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit" class="flex-1 min-h-[46px] rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-[#FFFFFF] font-black text-xs sm:text-sm shadow cursor-pointer">
+                        <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Jadwal
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- AREA KHUSUS CETAK / PRINT LAPORAN JADWAL UJK -->
+    <div id="print-jadwal-area" class="hidden"></div>
+
+    <!-- WADAH NOTIFIKASI TOAST -->
+    <div id="admin-toast-container" class="fixed top-16 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        /* =====================================================================
+           1. KONSTANTA & DATA MASTER DEFAULT LSP RATU KOMPETENSI INDONESIA
+        ===================================================================== */
+        const STORAGE_KEY = 'lsp_display_ujk_v10_tv_only';
+        const SESSION_AUTH_KEY = 'lsp_admin_authenticated_session';
+
+        const DEFAULT_MASTER_TUKS = [
+            { id: 'tuk-1', name: 'TUK Sewaktu Ruang Praktik 01', type: 'TUK Sewaktu', address: 'Gedung Utama Lt. 1 - LSP RKI' },
+            { id: 'tuk-2', name: 'TUK Mandiri Ruang Praktik 02', type: 'TUK Mandiri', address: 'Gedung Praktik Domestik Lt. 2' },
+            { id: 'tuk-3', name: 'TUK Sewaktu Ruang Praktik 03', type: 'TUK Sewaktu', address: 'Area Simulasi Caretaker & Babysitter' }
+        ];
+
+        const DEFAULT_MASTER_ASSESSORS = [
+            { id: 'asr-1', name: 'Ir. Budi Santoso, M.Kom.', regNo: 'MET.000.001101', scheme: 'Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)' },
+            { id: 'asr-2', name: 'Dr. Siti Aminah, S.T., M.T.', regNo: 'MET.000.001102', scheme: 'Housekeeper' },
+            { id: 'asr-3', name: 'Ahmad Fauzi, S.Kom., M.M.', regNo: 'MET.000.001103', scheme: 'Caretaker 1' },
+            { id: 'asr-4', name: 'Drs. Hendra Wijaya, M.Pd.', regNo: 'MET.000.001104', scheme: 'Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)' },
+            { id: 'asr-5', name: 'Rina Marlina, S.E., M.Ak.', regNo: 'MET.000.001105', scheme: 'Babysitter 1' }
+        ];
+
+        const NAMA_HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const NAMA_BULAN_ID = [
+            'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+        ];
+
+        function getRelativeIsoDate(offsetDays = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        const DEFAULT_SCHEDULES = [
+            {
+                id: 'demo-1',
+                date: getRelativeIsoDate(-2),
+                tuk: 'TUK Sewaktu Ruang Praktik 01',
+                schemes: [
+                    { name: 'Housekeeper', asesi: 12 },
+                    { name: 'Caretaker 1', asesi: 8 }
+                ],
+                skema: 'Housekeeper; Caretaker 1',
+                asesiCount: '20',
+                assessors: ['Ir. Budi Santoso, M.Kom.', 'Dr. Siti Aminah, S.T., M.T.']
+            },
+            {
+                id: 'demo-2',
+                date: getRelativeIsoDate(-1),
+                tuk: 'TUK Mandiri Ruang Praktik 02',
+                schemes: [
+                    { name: 'Caretaker 1', asesi: 10 },
+                    { name: 'Babysitter 1', asesi: 10 }
+                ],
+                skema: 'Caretaker 1; Babysitter 1',
+                asesiCount: '20',
+                assessors: ['Ahmad Fauzi, S.Kom., M.M.']
+            },
+            {
+                id: 'demo-3',
+                date: getRelativeIsoDate(0),
+                tuk: 'TUK Sewaktu Ruang Praktik 03',
+                schemes: [
+                    { name: 'Housekeeper', asesi: 8 },
+                    { name: 'Caretaker 1', asesi: 9 },
+                    { name: 'Babysitter 1', asesi: 8 }
+                ],
+                skema: 'Housekeeper; Caretaker 1; Babysitter 1',
+                asesiCount: '25',
+                assessors: ['Drs. Hendra Wijaya, M.Pd.', 'Rina Marlina, S.E., M.Ak.']
+            }
+        ];
+
+        let adminState = {
+            schedules: [...DEFAULT_SCHEDULES],
+            filter: {
+                mode: 'last_2_days',
+                specificDate: getRelativeIsoDate(0)
+            },
+            gsheet: {
+                url: '',
+                sheetName: 'Jadwal_UJK',
+                syncInterval: '10'
+            },
+            settings: {
+                badge: 'LSP PEKERJA DOMESTIK RATU KOMPETENSI INDONESIA',
+                title: 'JADWAL UJK LSP RATU KOMPETENSI INDONESIA',
+                subtitle: 'LSP Pekerja Domestik Ratu Kompetensi Indonesia • Informasi Pelaksanaan Asesmen Real-Time',
+                rowsPerPage: '4',
+                slideInterval: '10',
+                runningText: 'Selamat datang di Tempat Uji Kompetensi (TUK). Peserta Uji Kompetensi dimohon hadir 30 menit sebelum jadwal dimulai dengan membawa kartu identitas dan kelengkapan portofolio.',
+                bellStyle: 'airport_chime',
+                autoBell: 'slide_and_status',
+                isomaScreen: 'auto'
+            },
+            whatsapp: {
+                provider: 'fonnte',
+                target: '',
+                token: '',
+                endpoint: '',
+                autoMode: 'daily_time',
+                scheduleTime: '15:30',
+                reportScope: 'today',
+                lastSentDate: '',
+                lastSentLog: 'Belum ada pengiriman otomatis'
+            },
+            auth: {
+                username: 'admin',
+                password: 'lsp2026'
+            },
+            masterTuks: [...DEFAULT_MASTER_TUKS],
+            masterAssessors: [...DEFAULT_MASTER_ASSESSORS]
+        };
+
+        /* =====================================================================
+           2. PENYIMPANAN & SINKRONISASI ANTAR-TAB DENGAN INDEX.HTML
+        ===================================================================== */
+        function loadAdminState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    if (Array.isArray(parsed.schedules)) adminState.schedules = parsed.schedules;
+                    if (parsed.filter) adminState.filter = { ...adminState.filter, ...parsed.filter };
+                    if (parsed.gsheet) adminState.gsheet = { ...adminState.gsheet, ...parsed.gsheet };
+                    if (parsed.settings) adminState.settings = { ...adminState.settings, ...parsed.settings };
+                    if (parsed.whatsapp) adminState.whatsapp = { ...adminState.whatsapp, ...parsed.whatsapp };
+                    if (parsed.auth) adminState.auth = { ...adminState.auth, ...parsed.auth };
+                    if (Array.isArray(parsed.masterTuks) && parsed.masterTuks.length > 0) {
+                        adminState.masterTuks = parsed.masterTuks;
+                    }
+                    if (Array.isArray(parsed.masterAssessors) && parsed.masterAssessors.length > 0) {
+                        adminState.masterAssessors = parsed.masterAssessors;
+                    }
+                }
+            } catch (e) {
+                console.warn('Gagal memuat state admin:', e);
+            }
+        }
+
+        function saveAdminState() {
+            try {
+                const payload = {
+                    schedules: adminState.schedules,
+                    currentPage: 1,
+                    filter: adminState.filter,
+                    gsheet: adminState.gsheet,
+                    settings: adminState.settings,
+                    whatsapp: adminState.whatsapp,
+                    auth: adminState.auth,
+                    masterTuks: adminState.masterTuks,
+                    masterAssessors: adminState.masterAssessors
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (e) {
+                console.warn('Gagal menyimpan state admin:', e);
+            }
+        }
+
+        function escapeHtml(unsafe) {
+            if (unsafe === null || unsafe === undefined) return '';
+            return String(unsafe)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function showAdminToast(message, type = 'info') {
+            const container = document.getElementById('admin-toast-container');
+            if (!container) return;
+
+            const themes = {
+                success: 'bg-[#0F172A] border-[#10B981] text-[#F8FAFC]',
+                error: 'bg-[#0F172A] border-[#F43F5E] text-[#F8FAFC]',
+                info: 'bg-[#0F172A] border-[#38BDF8] text-[#F8FAFC]'
+            };
+            const icons = {
+                success: 'fa-circle-check text-[#34D399]',
+                error: 'fa-circle-exclamation text-[#FB7185]',
+                info: 'fa-circle-info text-[#38BDF8]'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-xl border ${themes[type] || themes.info} shadow-xl text-xs sm:text-sm font-bold transition-all duration-300`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        /* =====================================================================
+           3. NAVIGASI TAB, LOGIN ADMIN & HELPER SKEMA / FILTER
+        ===================================================================== */
+        function checkAdminAuthSession() {
+            const loginScreen = document.getElementById('admin-login-screen');
+            if (!loginScreen) return;
+            const isAuthed = sessionStorage.getItem(SESSION_AUTH_KEY) === 'true';
+            if (isAuthed) {
+                loginScreen.classList.add('hidden');
+            } else {
+                loginScreen.classList.remove('hidden');
+            }
+        }
+
+        function toggleLoginPasswordVisibility() {
+            const pwdInput = document.getElementById('login-password');
+            const eyeIcon = document.getElementById('login-eye-icon');
+            if (!pwdInput) return;
+            if (pwdInput.type === 'password') {
+                pwdInput.type = 'text';
+                if (eyeIcon) eyeIcon.className = 'fa-regular fa-eye-slash text-sm';
+            } else {
+                pwdInput.type = 'password';
+                if (eyeIcon) eyeIcon.className = 'fa-regular fa-eye text-sm';
+            }
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const userVal = (document.getElementById('login-username')?.value || '').trim();
+            const passVal = (document.getElementById('login-password')?.value || '').trim();
+            const errBox = document.getElementById('login-error-box');
+
+            const validUser = (adminState.auth?.username || 'admin').trim();
+            const validPass = (adminState.auth?.password || 'lsp2026').trim();
+
+            if (userVal === validUser && passVal === validPass) {
+                sessionStorage.setItem(SESSION_AUTH_KEY, 'true');
+                if (errBox) errBox.classList.add('hidden');
+                checkAdminAuthSession();
+                showAdminToast(`Selamat datang, ${validUser}!`, 'success');
+            } else {
+                if (errBox) errBox.classList.remove('hidden');
+            }
+        }
+
+        function handleAdminLogout() {
+            sessionStorage.removeItem(SESSION_AUTH_KEY);
+            const pwdInput = document.getElementById('login-password');
+            if (pwdInput) pwdInput.value = '';
+            checkAdminAuthSession();
+            showAdminToast('Sesi admin dikunci. Silakan masuk kembali untuk mengakses.', 'info');
+        }
+
+        function saveAdminAuthCredentials() {
+            const newUser = (document.getElementById('admin-auth-username')?.value || '').trim();
+            const newPass = (document.getElementById('admin-auth-password')?.value || '').trim();
+            if (!newUser || !newPass) {
+                showAdminToast('Username dan kata sandi baru tidak boleh kosong.', 'error');
+                return;
+            }
+            adminState.auth = { username: newUser, password: newPass };
+            saveAdminState();
+            showAdminToast('Username & kata sandi login admin berhasil diperbarui.', 'success');
+        }
+
+        function switchAdminTab(tabName) {
+            const tabs = ['jadwal', 'master', 'settings'];
+            tabs.forEach((t) => {
+                const panel = document.getElementById(`panel-${t}`);
+                const deskBtn = document.getElementById(`desk-tab-${t}`);
+                const mobBtn = document.getElementById(`mob-tab-${t}`);
+
+                if (panel) {
+                    if (t === tabName) panel.classList.remove('hidden');
+                    else panel.classList.add('hidden');
+                }
+                if (deskBtn) {
+                    deskBtn.className = t === tabName
+                        ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#1E3A8A] text-[#FFFFFF]'
+                        : 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer text-[#94A3B8] hover:text-[#F8FAFC]';
+                }
+                if (mobBtn) {
+                    mobBtn.className = t === tabName
+                        ? 'flex flex-col items-center justify-center py-1.5 rounded-xl bg-[#1E3A8A] text-[#FFFFFF] text-[10px] font-extrabold transition'
+                        : 'flex flex-col items-center justify-center py-1.5 rounded-xl text-[#94A3B8] text-[10px] font-extrabold transition';
+                }
+            });
+        }
+
+        function formatTanggalDenganHari(isoDate) {
+            if (!isoDate) return '-';
+            const parts = String(isoDate).split('-');
+            if (parts.length !== 3) return isoDate;
+            const y = parseInt(parts[0], 10);
+            const m = parseInt(parts[1], 10) - 1;
+            const d = parseInt(parts[2], 10);
+            const dt = new Date(y, m, d);
+            if (isNaN(dt.getTime())) return isoDate;
+            return `${NAMA_HARI_ID[dt.getDay()]}, ${String(d).padStart(2, '0')} ${NAMA_BULAN_ID[m]} ${y}`;
+        }
+
+        function parseSchemesFromItem(item) {
+            if (!item) return [];
+            if (Array.isArray(item.schemes) && item.schemes.length > 0) {
+                return item.schemes.map(s => ({
+                    name: String(s.name || '').trim(),
+                    asesi: parseInt(s.asesi, 10) || 0
+                })).filter(s => s.name);
+            }
+            const rawSkema = String(item.skema || '').trim();
+            const rawAsesi = String(item.asesiCount || '').trim();
+            if (!rawSkema) return [];
+
+            const skemaParts = rawSkema.split(/[;\n|]/).map(s => s.trim()).filter(Boolean);
+            const asesiParts = rawAsesi.split(/[;\n|,+]/).map(s => {
+                const m = s.match(/\d+/);
+                return m ? parseInt(m[0], 10) : 0;
+            });
+
+            return skemaParts.map((part, idx) => {
+                const inlineMatch = part.match(/^(.+?)\s*[\(:]\s*(\d+)\s*(?:asesi|orang)?\s*\)?$/i);
+                if (inlineMatch) {
+                    return { name: inlineMatch[1].trim(), asesi: parseInt(inlineMatch[2], 10) || 0 };
+                }
+                const count = (skemaParts.length === 1)
+                    ? (asesiParts[0] || 0)
+                    : (asesiParts[idx] !== undefined ? asesiParts[idx] : 0);
+                return { name: part, asesi: count };
+            });
+        }
+
+        function getItemTotalAsesi(item) {
+            const schemes = parseSchemesFromItem(item);
+            const sum = schemes.reduce((acc, s) => acc + (parseInt(s.asesi, 10) || 0), 0);
+            if (sum > 0) return sum;
+            const matches = String(item && item.asesiCount ? item.asesiCount : '').match(/\d+/g);
+            return matches ? matches.reduce((a, b) => a + (parseInt(b, 10) || 0), 0) : 0;
+        }
+
+        function getAdminScheduleStatusBadge(item) {
+            const todayIso = getRelativeIsoDate(0);
+            if (!item || !item.date) {
+                return { label: 'TERJADWAL', cls: 'bg-[#1E3A8A]/70 text-[#BFDBFE] border-[#60A5FA]/60' };
+            }
+            if (item.date < todayIso) {
+                return { label: 'SELESAI', cls: 'bg-[#1E293B] text-[#94A3B8] border-[#475569]' };
+            }
+            if (item.date > todayIso) {
+                return { label: 'TERJADWAL', cls: 'bg-[#1E3A8A]/70 text-[#BFDBFE] border-[#60A5FA]/60' };
+            }
+            const now = new Date();
+            const nowMin = (now.getHours() * 60) + now.getMinutes();
+            if (nowMin >= 450 && nowMin < 480) {
+                return { label: 'PERSIAPAN', cls: 'bg-[#78350F]/80 text-[#FDE68A] border-[#FBBF24]/60' };
+            }
+            if (nowMin >= 480 && nowMin <= 923) {
+                return { label: 'BERLANGSUNG', cls: 'bg-[#064E3B]/85 text-[#A7F3D0] border-[#34D399]/60' };
+            }
+            if (nowMin > 923) {
+                return { label: 'SELESAI', cls: 'bg-[#1E293B] text-[#94A3B8] border-[#475569]' };
+            }
+            return { label: 'TERJADWAL', cls: 'bg-[#1E3A8A]/70 text-[#BFDBFE] border-[#60A5FA]/60' };
+        }
+
+        function getAdminSchemePillStyle(schemeName) {
+            const lower = String(schemeName || '').toLowerCase();
+            if (lower.includes('housekeeper')) {
+                return {
+                    box: 'bg-[#172554]/90 border-[#60A5FA]/60 text-[#DBEAFE]',
+                    count: 'bg-[#2563EB] text-[#FFFFFF]',
+                    icon: 'fa-hotel text-[#60A5FA]'
+                };
+            }
+            if (lower.includes('caretaker')) {
+                return {
+                    box: 'bg-[#064E3B]/85 border-[#34D399]/60 text-[#D1FAE5]',
+                    count: 'bg-[#059669] text-[#FFFFFF]',
+                    icon: 'fa-hand-holding-heart text-[#34D399]'
+                };
+            }
+            if (lower.includes('babysitter')) {
+                return {
+                    box: 'bg-[#881337]/80 border-[#FB7185]/60 text-[#FFE4E6]',
+                    count: 'bg-[#E11D48] text-[#FFFFFF]',
+                    icon: 'fa-baby-carriage text-[#FB7185]'
+                };
+            }
+            return {
+                box: 'bg-[#1E293B] border-[#64748B] text-[#F1F5F9]',
+                count: 'bg-[#38BDF8] text-[#0B1120]',
+                icon: 'fa-award text-[#38BDF8]'
+            };
+        }
+
+        function getFilteredAdminSchedules() {
+            const list = Array.isArray(adminState.schedules) ? adminState.schedules : [];
+            const searchQuery = (document.getElementById('admin-search-input')?.value || '').trim().toLowerCase();
+            const dateMode = document.getElementById('admin-date-filter')?.value || adminState.filter.mode || 'last_2_days';
+
+            const today = getRelativeIsoDate(0);
+            const tomorrow = getRelativeIsoDate(1);
+            const twoDaysAgo = getRelativeIsoDate(-2);
+            const threeDaysAgo = getRelativeIsoDate(-3);
+
+            return list.filter((item) => {
+                if (dateMode === 'last_2_3_days' && item.date !== threeDaysAgo && item.date !== twoDaysAgo) return false;
+                if (dateMode === 'last_2_days' && (item.date < twoDaysAgo || item.date > today)) return false;
+                if (dateMode === 'last_3_days' && (item.date < threeDaysAgo || item.date > today)) return false;
+                if (dateMode === 'today' && item.date !== today) return false;
+                if (dateMode === 'today_tomorrow' && item.date !== today && item.date !== tomorrow) return false;
+
+                if (searchQuery) {
+                    const schemesText = parseSchemesFromItem(item).map(s => s.name).join(' ').toLowerCase();
+                    const assessorsText = (item.assessors || []).join(' ').toLowerCase();
+                    const hay = `${item.tuk || ''} ${schemesText} ${assessorsText}`.toLowerCase();
+                    if (!hay.includes(searchQuery)) return false;
+                }
+                return true;
+            });
+        }
+
+        function handleAdminFilterChange() {
+            const dateMode = document.getElementById('admin-date-filter')?.value || 'last_2_days';
+            adminState.filter.mode = dateMode;
+            saveAdminState();
+            renderAdminScheduleView();
+        }
+
+        function updateSummaryCards(filteredList) {
+            const totalTukEl = document.getElementById('stat-total-tuk');
+            const totalAsesiEl = document.getElementById('stat-total-asesi');
+            const masterSummaryEl = document.getElementById('stat-master-summary');
+
+            let totalAsesi = 0;
+            filteredList.forEach((item) => {
+                totalAsesi += getItemTotalAsesi(item);
+            });
+
+            const tukCount = (adminState.masterTuks || []).length;
+            const asrCount = (adminState.masterAssessors || []).length;
+
+            if (totalTukEl) totalTukEl.textContent = filteredList.length;
+            if (totalAsesiEl) totalAsesiEl.textContent = totalAsesi;
+            if (masterSummaryEl) masterSummaryEl.textContent = `${tukCount} / ${asrCount}`;
+        }
+
+        /* =====================================================================
+           4. RENDER & CRUD JADWAL UJK
+        ===================================================================== */
+        function renderAdminScheduleView() {
+            const container = document.getElementById('admin-schedule-list');
+            const countBadge = document.getElementById('jadwal-count-badge');
+            const filtered = getFilteredAdminSchedules();
+
+            updateSummaryCards(filtered);
+            if (countBadge) countBadge.textContent = `${filtered.length} Jadwal`;
+            if (!container) return;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-[#111827] border-2 border-dashed border-[#334155] rounded-2xl p-8 text-center">
+                        <i class="fa-regular fa-calendar-xmark text-3xl text-[#38BDF8] mb-2"></i>
+                        <div class="text-sm font-extrabold text-[#F8FAFC]">Tidak ada jadwal UJK pada filter ini</div>
+                        <p class="text-xs text-[#94A3B8] mt-1">Tekan tombol <strong>+ Jadwal</strong> untuk menambah jadwal baru atau ubah filter tanggal.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map((item) => {
+                const schemes = parseSchemesFromItem(item);
+                const totalAsesi = getItemTotalAsesi(item);
+                const assessors = Array.isArray(item.assessors) ? item.assessors : [];
+                const statusBadge = getAdminScheduleStatusBadge(item);
+
+                const schemePills = schemes.map(s => {
+                    const st = getAdminSchemePillStyle(s.name);
+                    return `
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border ${st.box} text-xs font-extrabold">
+                            <i class="fa-solid ${st.icon} text-[11px]"></i>
+                            <span>${escapeHtml(s.name)}</span>
+                            <span class="px-1.5 py-0.5 rounded-md ${st.count} font-mono text-[11px] font-black">${s.asesi}</span>
+                        </span>
+                    `;
+                }).join('');
+
+                const assessorsListHtml = assessors.length > 0
+                    ? assessors.map((asr, idx) => `
+                        <div class="flex items-center gap-2 text-xs text-[#E2E8F0]">
+                            <span class="w-5 h-5 rounded-md bg-[#1E3A8A] text-[#93C5FD] font-mono text-[11px] font-black flex items-center justify-center shrink-0">
+                                ${idx + 1}
+                            </span>
+                            <span class="font-semibold truncate">${escapeHtml(asr)}</span>
+                        </div>
+                    `).join('')
+                    : `<div class="text-xs text-[#94A3B8] italic">Belum ada asesor ditugaskan</div>`;
+
+                return `
+                    <article class="bg-[#111827] border-2 border-[#283548] hover:border-[#38BDF8]/70 rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3.5 shadow-lg transition">
+                        <div class="space-y-3">
+                            <!-- Header Tanggal, Status & Total Asesi -->
+                            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#283548]">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#38BDF8]">
+                                        <i class="fa-regular fa-calendar-days"></i>
+                                        <span>${escapeHtml(formatTanggalDenganHari(item.date))}</span>
+                                    </span>
+                                    <span class="px-2 py-0.5 rounded-full border ${statusBadge.cls} text-[10px] font-black tracking-wider">
+                                        ${statusBadge.label}
+                                    </span>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-lg bg-[#0B1120] border border-[#38BDF8]/40 text-[#E0F2FE] font-mono text-xs font-black">
+                                    <i class="fa-solid fa-users text-[#38BDF8] mr-1"></i>${totalAsesi} Asesi
+                                </span>
+                            </div>
+
+                            <!-- Nama TUK -->
+                            <div>
+                                <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#94A3B8] mb-0.5">Tempat Uji Kompetensi</div>
+                                <h3 class="text-base sm:text-lg font-black text-[#F8FAFC] leading-snug">
+                                    ${escapeHtml(item.tuk)}
+                                </h3>
+                            </div>
+
+                            <!-- Skema Sertifikasi -->
+                            <div class="flex flex-wrap gap-1.5">${schemePills}</div>
+
+                            <!-- Daftar Asesor -->
+                            <div class="bg-[#0B1120] border border-[#283548] rounded-xl p-3 space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#94A3B8]">
+                                        <i class="fa-solid fa-user-tie text-[#38BDF8] mr-1"></i> Tim Asesor (${assessors.length})
+                                    </span>
+                                </div>
+                                <div class="space-y-1.5 pt-0.5">
+                                    ${assessorsListHtml}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tombol Aksi Ramah Sentuh -->
+                        <div class="grid grid-cols-2 gap-2 pt-2.5 border-t border-[#283548]">
+                            <button type="button" onclick="openScheduleModal('${escapeHtml(item.id)}')" class="min-h-[42px] rounded-xl bg-[#1E293B] hover:bg-[#0284C7] text-[#F8FAFC] text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-pen"></i><span>Edit Jadwal</span>
+                            </button>
+                            <button type="button" onclick="deleteScheduleItem('${escapeHtml(item.id)}')" class="min-h-[42px] rounded-xl bg-[#1E293B] hover:bg-[#881337] text-[#FB7185] hover:text-[#FFFFFF] text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-trash-can"></i><span>Hapus Jadwal</span>
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function openScheduleModal(editId = '') {
+            const modal = document.getElementById('schedule-modal');
+            const titleEl = document.getElementById('schedule-modal-title');
+            if (!modal) return;
+
+            populateFormMasterTukDropdown();
+
+            document.getElementById('form-schedule-id').value = editId || '';
+            document.getElementById('form-schedule-date').value = getRelativeIsoDate(0);
+            document.getElementById('form-master-tuk-select').value = '';
+            document.getElementById('form-schedule-tuk').value = '';
+            document.getElementById('form-asesi-housekeeper').value = '0';
+            document.getElementById('form-asesi-caretaker').value = '0';
+            document.getElementById('form-asesi-babysitter').value = '0';
+            document.getElementById('form-schedule-assessors').value = '';
+
+            if (editId) {
+                const found = adminState.schedules.find(s => s.id === editId);
+                if (found) {
+                    if (titleEl) titleEl.textContent = 'Edit Jadwal UJK';
+                    document.getElementById('form-schedule-date').value = found.date || getRelativeIsoDate(0);
+                    document.getElementById('form-schedule-tuk').value = found.tuk || '';
+                    const matchedTuk = (adminState.masterTuks || []).find(t => t.name.toLowerCase() === String(found.tuk || '').toLowerCase());
+                    if (matchedTuk) {
+                        document.getElementById('form-master-tuk-select').value = matchedTuk.name;
+                    }
+                    document.getElementById('form-schedule-assessors').value = (found.assessors || []).join('\n');
+
+                    const schemes = parseSchemesFromItem(found);
+                    schemes.forEach((sc) => {
+                        const lower = sc.name.toLowerCase();
+                        if (lower.includes('housekeeper')) document.getElementById('form-asesi-housekeeper').value = sc.asesi;
+                        else if (lower.includes('caretaker')) document.getElementById('form-asesi-caretaker').value = sc.asesi;
+                        else if (lower.includes('babysitter')) document.getElementById('form-asesi-babysitter').value = sc.asesi;
+                    });
+                }
+            } else if (titleEl) {
+                titleEl.textContent = 'Tambah Jadwal UJK Baru';
+            }
+
+            populateFormMasterAssessorDropdown();
+            modal.classList.remove('hidden');
+        }
+
+        function closeScheduleModal() {
+            const modal = document.getElementById('schedule-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function saveScheduleForm(e) {
+            e.preventDefault();
+            const idVal = document.getElementById('form-schedule-id').value.trim();
+            const dateVal = document.getElementById('form-schedule-date').value;
+            const tukVal = document.getElementById('form-schedule-tuk').value.trim();
+            const hkCount = Math.max(0, parseInt(document.getElementById('form-asesi-housekeeper').value, 10) || 0);
+            const ctCount = Math.max(0, parseInt(document.getElementById('form-asesi-caretaker').value, 10) || 0);
+            const bsCount = Math.max(0, parseInt(document.getElementById('form-asesi-babysitter').value, 10) || 0);
+            const rawAssessors = document.getElementById('form-schedule-assessors').value;
+
+            const schemes = [];
+            if (hkCount > 0) schemes.push({ name: 'Housekeeper', asesi: hkCount });
+            if (ctCount > 0) schemes.push({ name: 'Caretaker 1', asesi: ctCount });
+            if (bsCount > 0) schemes.push({ name: 'Babysitter 1', asesi: bsCount });
+
+            if (schemes.length === 0) {
+                showAdminToast('Isi minimal 1 jumlah asesi pada salah satu skema.', 'error');
+                return;
+            }
+
+            const assessors = rawAssessors.split(/[\n;]/).map(s => s.trim()).filter(Boolean);
+            const totalAsesi = schemes.reduce((sum, s) => sum + s.asesi, 0);
+
+            const entryObj = {
+                id: idVal || `sched-${Date.now()}`,
+                date: dateVal,
+                tuk: tukVal,
+                schemes,
+                skema: schemes.map(s => s.name).join('; '),
+                asesiCount: String(totalAsesi),
+                assessors
+            };
+
+            if (idVal) {
+                const idx = adminState.schedules.findIndex(s => s.id === idVal);
+                if (idx !== -1) adminState.schedules[idx] = entryObj;
+                else adminState.schedules.unshift(entryObj);
+                showAdminToast('Jadwal UJK diperbarui & disinkronkan ke TV.', 'success');
+            } else {
+                adminState.schedules.unshift(entryObj);
+                showAdminToast('Jadwal UJK baru ditambahkan & tampil di TV.', 'success');
+            }
+
+            saveAdminState();
+            closeScheduleModal();
+            renderAdminScheduleView();
+
+            if (adminState.whatsapp && adminState.whatsapp.autoMode === 'daily_and_schedule') {
+                sendWhatsAppDailyReport(true, idVal ? 'Update Jadwal UJK' : 'Penambahan Jadwal UJK Baru');
+            }
+        }
+
+        function deleteScheduleItem(id) {
+            adminState.schedules = adminState.schedules.filter(s => s.id !== id);
+            saveAdminState();
+            renderAdminScheduleView();
+            showAdminToast('Jadwal UJK dihapus.', 'info');
+        }
+
+        /* =====================================================================
+           4B. PENGELOLAAN DATA MASTER TUK & MASTER ASESOR KOMPETENSI
+        ===================================================================== */
+        function renderMasterDataViews() {
+            renderMasterTukList();
+            renderMasterAssessorList();
+            updateSummaryCards(getFilteredAdminSchedules());
+        }
+
+        function renderMasterTukList() {
+            const container = document.getElementById('master-tuk-list');
+            const badge = document.getElementById('master-tuk-count');
+            const list = adminState.masterTuks || [];
+            if (badge) badge.textContent = `${list.length} TUK`;
+            if (!container) return;
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="text-center py-6 text-xs text-[#94A3B8]">Belum ada data Master TUK.</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map((t, idx) => `
+                <div class="bg-[#0B1120] border border-[#283548] rounded-xl p-3 flex items-center justify-between gap-2.5">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="font-mono text-[11px] font-black text-[#38BDF8]">#${idx + 1}</span>
+                            <span class="px-2 py-0.5 rounded bg-[#1E3A8A]/70 text-[#BFDBFE] text-[10px] font-extrabold">${escapeHtml(t.type || 'TUK')}</span>
+                        </div>
+                        <div class="text-xs sm:text-sm font-extrabold text-[#F8FAFC] truncate mt-1">${escapeHtml(t.name)}</div>
+                        ${t.address ? `<div class="text-[11px] text-[#94A3B8] truncate">${escapeHtml(t.address)}</div>` : ''}
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="editMasterTuk('${escapeHtml(t.id)}')" title="Edit TUK" class="w-9 h-9 rounded-lg bg-[#1E293B] hover:bg-[#0284C7] text-[#F8FAFC] flex items-center justify-center text-xs cursor-pointer">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button type="button" onclick="deleteMasterTuk('${escapeHtml(t.id)}')" title="Hapus TUK" class="w-9 h-9 rounded-lg bg-[#1E293B] hover:bg-[#881337] text-[#FB7185] hover:text-[#FFFFFF] flex items-center justify-center text-xs cursor-pointer">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function saveMasterTuk(e) {
+            e.preventDefault();
+            const idVal = document.getElementById('master-tuk-id').value.trim();
+            const nameVal = document.getElementById('master-tuk-name').value.trim();
+            const typeVal = document.getElementById('master-tuk-type').value;
+            const addrVal = document.getElementById('master-tuk-address').value.trim();
+            if (!nameVal) return;
+
+            if (idVal) {
+                const idx = adminState.masterTuks.findIndex(x => x.id === idVal);
+                if (idx !== -1) {
+                    adminState.masterTuks[idx] = { id: idVal, name: nameVal, type: typeVal, address: addrVal };
+                }
+            } else {
+                adminState.masterTuks.push({
+                    id: `tuk-${Date.now()}`,
+                    name: nameVal,
+                    type: typeVal,
+                    address: addrVal
+                });
+            }
+
+            saveAdminState();
+            resetMasterTukForm();
+            renderMasterTukList();
+            showAdminToast('Data Master TUK berhasil disimpan.', 'success');
+        }
+
+        function editMasterTuk(id) {
+            const found = (adminState.masterTuks || []).find(x => x.id === id);
+            if (!found) return;
+            document.getElementById('master-tuk-id').value = found.id;
+            document.getElementById('master-tuk-name').value = found.name;
+            document.getElementById('master-tuk-type').value = found.type || 'TUK Sewaktu';
+            document.getElementById('master-tuk-address').value = found.address || '';
+            document.getElementById('btn-save-master-tuk').innerHTML = `<i class="fa-solid fa-floppy-disk mr-1"></i> Perbarui TUK`;
+            document.getElementById('btn-cancel-master-tuk').classList.remove('hidden');
+        }
+
+        function resetMasterTukForm() {
+            document.getElementById('master-tuk-id').value = '';
+            document.getElementById('master-tuk-name').value = '';
+            document.getElementById('master-tuk-type').value = 'TUK Sewaktu';
+            document.getElementById('master-tuk-address').value = '';
+            document.getElementById('btn-save-master-tuk').innerHTML = `<i class="fa-solid fa-plus mr-1"></i> Simpan Data TUK`;
+            document.getElementById('btn-cancel-master-tuk').classList.add('hidden');
+        }
+
+        function deleteMasterTuk(id) {
+            adminState.masterTuks = (adminState.masterTuks || []).filter(x => x.id !== id);
+            saveAdminState();
+            renderMasterTukList();
+            showAdminToast('Data Master TUK dihapus.', 'info');
+        }
+
+        function getSortedMasterAssessors() {
+            return [...(adminState.masterAssessors || [])].sort((a, b) =>
+                String(a.name || '').localeCompare(String(b.name || ''), 'id', { sensitivity: 'base' })
+            );
+        }
+
+        function renderMasterAssessorList() {
+            const container = document.getElementById('master-assessor-list');
+            const badge = document.getElementById('master-assessor-count');
+            const list = getSortedMasterAssessors();
+            if (badge) badge.textContent = `${list.length} Asesor`;
+            if (!container) return;
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="text-center py-6 text-xs text-[#94A3B8]">Belum ada data Master Asesor.</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map((a, idx) => `
+                <div class="bg-[#0B1120] border border-[#283548] rounded-xl p-3 flex items-center justify-between gap-2.5">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="font-mono text-[11px] font-black text-[#A78BFA]">#${idx + 1}</span>
+                            ${a.regNo ? `<span class="px-2 py-0.5 rounded bg-[#312E81]/80 text-[#DDD6FE] font-mono text-[10px] font-bold">${escapeHtml(a.regNo)}</span>` : ''}
+                        </div>
+                        <div class="text-xs sm:text-sm font-extrabold text-[#F8FAFC] truncate mt-1">${escapeHtml(a.name)}</div>
+                        <div class="text-[11px] text-[#94A3B8] truncate">${escapeHtml(a.scheme || '')}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="editMasterAssessor('${escapeHtml(a.id)}')" title="Edit Asesor" class="w-9 h-9 rounded-lg bg-[#1E293B] hover:bg-[#4F46E5] text-[#F8FAFC] flex items-center justify-center text-xs cursor-pointer">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button type="button" onclick="deleteMasterAssessor('${escapeHtml(a.id)}')" title="Hapus Asesor" class="w-9 h-9 rounded-lg bg-[#1E293B] hover:bg-[#881337] text-[#FB7185] hover:text-[#FFFFFF] flex items-center justify-center text-xs cursor-pointer">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function saveMasterAssessor(e) {
+            e.preventDefault();
+            const idVal = document.getElementById('master-assessor-id').value.trim();
+            const nameVal = document.getElementById('master-assessor-name').value.trim();
+            const regVal = document.getElementById('master-assessor-reg').value.trim();
+            const schemeVal = document.getElementById('master-assessor-scheme').value;
+            if (!nameVal) return;
+
+            if (idVal) {
+                const idx = adminState.masterAssessors.findIndex(x => x.id === idVal);
+                if (idx !== -1) {
+                    adminState.masterAssessors[idx] = { id: idVal, name: nameVal, regNo: regVal, scheme: schemeVal };
+                }
+            } else {
+                adminState.masterAssessors.push({
+                    id: `asr-${Date.now()}`,
+                    name: nameVal,
+                    regNo: regVal,
+                    scheme: schemeVal
+                });
+            }
+
+            adminState.masterAssessors = getSortedMasterAssessors();
+            saveAdminState();
+            resetMasterAssessorForm();
+            renderMasterAssessorList();
+            showAdminToast('Data Master Asesor berhasil disimpan (urut A–Z).', 'success');
+        }
+
+        function editMasterAssessor(id) {
+            const found = (adminState.masterAssessors || []).find(x => x.id === id);
+            if (!found) return;
+            document.getElementById('master-assessor-id').value = found.id;
+            document.getElementById('master-assessor-name').value = found.name;
+            document.getElementById('master-assessor-reg').value = found.regNo || '';
+            document.getElementById('master-assessor-scheme').value = found.scheme || 'Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)';
+            document.getElementById('btn-save-master-assessor').innerHTML = `<i class="fa-solid fa-floppy-disk mr-1"></i> Perbarui Asesor`;
+            document.getElementById('btn-cancel-master-assessor').classList.remove('hidden');
+        }
+
+        function resetMasterAssessorForm() {
+            document.getElementById('master-assessor-id').value = '';
+            document.getElementById('master-assessor-name').value = '';
+            document.getElementById('master-assessor-reg').value = '';
+            document.getElementById('master-assessor-scheme').value = 'Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)';
+            document.getElementById('btn-save-master-assessor').innerHTML = `<i class="fa-solid fa-user-plus mr-1"></i> Simpan Data Asesor`;
+            document.getElementById('btn-cancel-master-assessor').classList.add('hidden');
+        }
+
+        function deleteMasterAssessor(id) {
+            adminState.masterAssessors = (adminState.masterAssessors || []).filter(x => x.id !== id);
+            saveAdminState();
+            renderMasterAssessorList();
+            showAdminToast('Data Master Asesor dihapus.', 'info');
+        }
+
+        function downloadMasterExcelTemplate() {
+            try {
+                if (typeof XLSX === 'undefined') {
+                    showAdminToast('Library Excel belum termuat.', 'error');
+                    return;
+                }
+                const tukSample = [
+                    { Nama_TUK: 'TUK Sewaktu Ruang Praktik 01', Jenis_TUK: 'TUK Sewaktu', Lokasi_Keterangan: 'Gedung Utama Lt. 1 - Cilacap' },
+                    { Nama_TUK: 'TUK Mandiri Ruang Praktik 02', Jenis_TUK: 'TUK Mandiri', Lokasi_Keterangan: 'Gedung Praktik Domestik Lt. 2' }
+                ];
+                const assessorSample = [
+                    { Nama_Asesor: 'Ir. Budi Santoso, M.Kom.', No_MET: 'MET.000.001101', Bidang_Skema: 'Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)' },
+                    { Nama_Asesor: 'Dr. Siti Aminah, S.T., M.T.', No_MET: 'MET.000.001102', Bidang_Skema: 'Housekeeper' },
+                    { Nama_Asesor: 'Ahmad Fauzi, S.Kom., M.M.', No_MET: 'MET.000.001103', Bidang_Skema: 'Caretaker 1' }
+                ];
+
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(tukSample), 'Master_TUK');
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(assessorSample), 'Master_Asesor');
+                XLSX.writeFile(wb, 'Template_Master_TUK_dan_Asesor_LSP_RKI.xlsx');
+                showAdminToast('Template Excel Master TUK & Asesor berhasil diunduh.', 'success');
+            } catch (e) {
+                showAdminToast('Gagal membuat template Excel.', 'error');
+            }
+        }
+
+        function exportMasterDataToExcel() {
+            try {
+                if (typeof XLSX === 'undefined') {
+                    showAdminToast('Library Excel belum termuat.', 'error');
+                    return;
+                }
+                const tukRows = (adminState.masterTuks || []).map((t, idx) => ({
+                    No: idx + 1,
+                    Nama_TUK: t.name,
+                    Jenis_TUK: t.type || 'TUK Sewaktu',
+                    Lokasi_Keterangan: t.address || ''
+                }));
+                const assessorRows = (adminState.masterAssessors || []).map((a, idx) => ({
+                    No: idx + 1,
+                    Nama_Asesor: a.name,
+                    No_MET: a.regNo || '',
+                    Bidang_Skema: a.scheme || 'Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)'
+                }));
+
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(tukRows), 'Master_TUK');
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(assessorRows), 'Master_Asesor');
+                XLSX.writeFile(wb, `Data_Master_LSP_RKI_${getRelativeIsoDate(0)}.xlsx`);
+                showAdminToast('Data Master TUK & Asesor berhasil diekspor ke Excel.', 'success');
+            } catch (e) {
+                showAdminToast('Gagal mengekspor Master Data ke Excel.', 'error');
+            }
+        }
+
+        function importMasterDataFromExcel(event) {
+            const file = event.target?.files?.[0];
+            if (!file) return;
+
+            if (typeof XLSX === 'undefined') {
+                showAdminToast('Library Excel belum termuat.', 'error');
+                event.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+
+                    let addedTuks = 0;
+                    let addedAssessors = 0;
+
+                    const tukSheetName = workbook.SheetNames.find(n => n.toLowerCase().includes('tuk'));
+                    if (tukSheetName) {
+                        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[tukSheetName], { defval: '' });
+                        rows.forEach((r, idx) => {
+                            const name = String(r.Nama_TUK || r['Nama TUK'] || r.nama_tuk || '').trim();
+                            if (!name) return;
+                            const type = String(r.Jenis_TUK || r['Jenis TUK'] || r.jenis_tuk || 'TUK Sewaktu').trim() || 'TUK Sewaktu';
+                            const address = String(r.Lokasi_Keterangan || r.Lokasi || r.Keterangan || r.alamat || '').trim();
+
+                            const existing = adminState.masterTuks.find(t => t.name.toLowerCase() === name.toLowerCase());
+                            if (existing) {
+                                existing.type = type;
+                                if (address) existing.address = address;
+                            } else {
+                                adminState.masterTuks.push({
+                                    id: `tuk-imp-${Date.now()}-${idx}`,
+                                    name,
+                                    type,
+                                    address
+                                });
+                                addedTuks++;
+                            }
+                        });
+                    }
+
+                    const asrSheetName = workbook.SheetNames.find(n => n.toLowerCase().includes('asesor') || n.toLowerCase().includes('assessor'));
+                    if (asrSheetName) {
+                        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[asrSheetName], { defval: '' });
+                        rows.forEach((r, idx) => {
+                            const name = String(r.Nama_Asesor || r['Nama Asesor'] || r.nama_asesor || '').trim();
+                            if (!name) return;
+                            const regNo = String(r.No_MET || r['No MET'] || r.No_Reg || r.no_met || '').trim();
+                            const scheme = String(r.Bidang_Skema || r['Bidang Skema'] || r.Skema || 'Semua Skema (Housekeeper, Caretaker 1, Babysitter 1)').trim();
+
+                            const existing = adminState.masterAssessors.find(a => a.name.toLowerCase() === name.toLowerCase());
+                            if (existing) {
+                                if (regNo) existing.regNo = regNo;
+                                if (scheme) existing.scheme = scheme;
+                            } else {
+                                adminState.masterAssessors.push({
+                                    id: `asr-imp-${Date.now()}-${idx}`,
+                                    name,
+                                    regNo,
+                                    scheme
+                                });
+                                addedAssessors++;
+                            }
+                        });
+                    }
+
+                    if (!tukSheetName && !asrSheetName) {
+                        showAdminToast('Pastikan file Excel memiliki sheet bernama "Master_TUK" dan/atau "Master_Asesor".', 'error');
+                    } else {
+                        adminState.masterAssessors = getSortedMasterAssessors();
+                        saveAdminState();
+                        renderMasterDataViews();
+                        showAdminToast(`Impor selesai: +${addedTuks} TUK & +${addedAssessors} Asesor baru ditambahkan.`, 'success');
+                    }
+                } catch (err) {
+                    console.error('Import Master Excel error:', err);
+                    showAdminToast('File Excel tidak valid atau gagal dibaca.', 'error');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function populateFormMasterTukDropdown() {
+            const selectEl = document.getElementById('form-master-tuk-select');
+            if (!selectEl) return;
+            const tuks = adminState.masterTuks || [];
+            selectEl.innerHTML = `<option value="">-- Pilih dari Master TUK (${tuks.length}) --</option>` +
+                tuks.map(t => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)} (${escapeHtml(t.type || 'TUK')})</option>`).join('');
+        }
+
+        function handleFormMasterTukSelect() {
+            const selectEl = document.getElementById('form-master-tuk-select');
+            const tukInput = document.getElementById('form-schedule-tuk');
+            if (selectEl && tukInput && selectEl.value) {
+                tukInput.value = selectEl.value;
+            }
+        }
+
+        function populateFormMasterAssessorDropdown() {
+            const selectEl = document.getElementById('form-master-assessor-select');
+            const textarea = document.getElementById('form-schedule-assessors');
+            if (!selectEl) return;
+
+            const sortedList = getSortedMasterAssessors();
+            const currentList = textarea
+                ? textarea.value.split(/[\n;]/).map(s => s.trim()).filter(Boolean)
+                : [];
+
+            selectEl.innerHTML = `<option value="">-- Pilih Asesor dari Master (${sortedList.length}, Urut A–Z) --</option>` +
+                sortedList.map((a) => {
+                    const alreadyAdded = currentList.some(c => c.toLowerCase() === a.name.toLowerCase());
+                    const labelSuffix = alreadyAdded ? ' ✓ (Sudah dipilih)' : (a.regNo ? ` • ${a.regNo}` : '');
+                    return `<option value="${escapeHtml(a.name)}">${escapeHtml(a.name)}${escapeHtml(labelSuffix)}</option>`;
+                }).join('');
+        }
+
+        function handleFormMasterAssessorSelect() {
+            const selectEl = document.getElementById('form-master-assessor-select');
+            const textarea = document.getElementById('form-schedule-assessors');
+            if (!selectEl || !textarea || !selectEl.value) return;
+
+            const chosenName = selectEl.value.trim();
+            const currentList = textarea.value.split(/[\n;]/).map(s => s.trim()).filter(Boolean);
+            const exists = currentList.some(c => c.toLowerCase() === chosenName.toLowerCase());
+
+            if (!exists) {
+                currentList.push(chosenName);
+                textarea.value = currentList.join('\n');
+            } else {
+                showAdminToast(`${chosenName} sudah ada di daftar asesor jadwal ini.`, 'info');
+            }
+
+            selectEl.value = '';
+            populateFormMasterAssessorDropdown();
+        }
+
+        /* =====================================================================
+           5. PRINT JADWAL UJK & EKSPOR EXCEL
+        ===================================================================== */
+        function printJadwalReport() {
+            const filtered = getFilteredAdminSchedules();
+            if (filtered.length === 0) {
+                showAdminToast('Tidak ada data jadwal pada filter aktif untuk dicetak.', 'error');
+                return;
+            }
+
+            const printArea = document.getElementById('print-jadwal-area');
+            if (!printArea) return;
+
+            const dateModeLabel = document.getElementById('admin-date-filter')?.selectedOptions[0]?.text || 'Jadwal UJK';
+            const totalAsesiAll = filtered.reduce((acc, item) => acc + getItemTotalAsesi(item), 0);
+
+            const rowsHtml = filtered.map((item, idx) => {
+                const schemesText = parseSchemesFromItem(item)
+                    .map(s => `${escapeHtml(s.name)} (${s.asesi} Asesi)`)
+                    .join('<br>');
+                const assessorsText = (item.assessors || []).length > 0
+                    ? item.assessors.map((a, i) => `${i + 1}. ${escapeHtml(a)}`).join('<br>')
+                    : '-';
+
+                return `
+                    <tr>
+                        <td style="border:1px solid #000; padding:8px; text-align:center;">${idx + 1}</td>
+                        <td style="border:1px solid #000; padding:8px;">${escapeHtml(formatTanggalDenganHari(item.date))}</td>
+                        <td style="border:1px solid #000; padding:8px; font-weight:bold;">${escapeHtml(item.tuk)}</td>
+                        <td style="border:1px solid #000; padding:8px;">${schemesText}</td>
+                        <td style="border:1px solid #000; padding:8px; text-align:center; font-weight:bold;">${getItemTotalAsesi(item)}</td>
+                        <td style="border:1px solid #000; padding:8px;">${assessorsText}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            printArea.innerHTML = `
+                <div style="font-family: Arial, sans-serif; color: #000;">
+                    <div style="text-align:center; border-bottom: 3px double #000; padding-bottom: 10px; margin-bottom: 16px;">
+                        <div style="font-size: 16px; font-weight: bold; text-transform: uppercase;">
+                            LSP PEKERJA DOMESTIK RATU KOMPETENSI INDONESIA
+                        </div>
+                        <div style="font-size: 11px; margin-top: 2px;">
+                            Jalan Soekarno Hatta, Rt 01/Rw 02, Menganti, Kesugihan, Kertasari, Cilacap, Jawa Tengah
+                        </div>
+                        <div style="font-size: 14px; font-weight: bold; margin-top: 10px; text-decoration: underline;">
+                            LAPORAN JADWAL PELAKSANAAN UJI KOMPETENSI (UJK)
+                        </div>
+                        <div style="font-size: 11px; margin-top: 4px;">
+                            Periode: ${escapeHtml(dateModeLabel)} • Total TUK: ${filtered.length} • Total Asesi: ${totalAsesiAll} Orang
+                        </div>
+                    </div>
+
+                    <table style="width:100%; border-collapse: collapse; font-size: 11px;">
+                        <thead>
+                            <tr style="background-color: #E2E8F0;">
+                                <th style="border:1px solid #000; padding:8px; width:36px;">No</th>
+                                <th style="border:1px solid #000; padding:8px; width:150px;">Tanggal UJK</th>
+                                <th style="border:1px solid #000; padding:8px;">Nama TUK</th>
+                                <th style="border:1px solid #000; padding:8px;">Skema Sertifikasi</th>
+                                <th style="border:1px solid #000; padding:8px; width:65px;">Asesi</th>
+                                <th style="border:1px solid #000; padding:8px;">Nama Asesor Kompetensi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rowsHtml}
+                        </tbody>
+                    </table>
+
+                    <div style="margin-top: 28px; display: flex; justify-content: flex-end; font-size: 11px;">
+                        <div style="text-align: center; width: 220px;">
+                            <div>Cilacap, ${escapeHtml(formatTanggalDenganHari(getRelativeIsoDate(0)))}</div>
+                            <div style="margin-top: 4px;">Admin Sertifikasi LSP RKI,</div>
+                            <div style="height: 54px;"></div>
+                            <div style="border-top: 1px solid #000; padding-top: 4px; font-weight: bold;">( ........................................ )</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            printArea.classList.remove('hidden');
+            window.print();
+            setTimeout(() => {
+                printArea.classList.add('hidden');
+            }, 500);
+        }
+
+        function exportJadwalToExcel() {
+            try {
+                if (typeof XLSX === 'undefined') {
+                    showAdminToast('Library Excel belum termuat.', 'error');
+                    return;
+                }
+                const filtered = getFilteredAdminSchedules();
+                const summaryRows = filtered.map((item, idx) => ({
+                    No: idx + 1,
+                    Tanggal_UJK: formatTanggalDenganHari(item.date),
+                    Nama_TUK: item.tuk,
+                    Skema_dan_Asesi: parseSchemesFromItem(item).map(s => `${s.name} (${s.asesi})`).join('; '),
+                    Total_Asesi: getItemTotalAsesi(item),
+                    Tim_Asesor: (item.assessors || []).join('; ')
+                }));
+
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summaryRows), 'Jadwal_UJK');
+                XLSX.writeFile(wb, `Jadwal_UJK_LSP_RKI_${getRelativeIsoDate(0)}.xlsx`);
+                showAdminToast('Laporan Excel Jadwal UJK berhasil diunduh.', 'success');
+            } catch (e) {
+                showAdminToast('Gagal mengekspor Excel.', 'error');
+            }
+        }
+
+        /* =====================================================================
+           6. SINKRONISASI GOOGLE SHEETS & PENGATURAN DISPLAY TV
+        ===================================================================== */
+        function extractSpreadsheetId(urlOrId) {
+            if (!urlOrId) return '';
+            const trimmed = urlOrId.trim();
+            const match = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+            if (match && match[1]) return match[1];
+            if (/^[a-zA-Z0-9-_]{20,}$/.test(trimmed)) return trimmed;
+            return '';
+        }
+
+        function loadGoogleSheetViaJsonp(endpointUrl) {
+            return new Promise((resolve, reject) => {
+                const callbackName = 'gvizAdminCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+                const script = document.createElement('script');
+                let settled = false;
+
+                const cleanup = () => {
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                    try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
+                };
+
+                const timer = setTimeout(() => {
+                    if (settled) return;
+                    settled = true;
+                    cleanup();
+                    reject(new Error('Timeout koneksi Google Sheets.'));
+                }, 12000);
+
+                window[callbackName] = (response) => {
+                    if (settled) return;
+                    settled = true;
+                    clearTimeout(timer);
+                    cleanup();
+                    resolve(response);
+                };
+
+                script.onerror = () => {
+                    if (settled) return;
+                    settled = true;
+                    clearTimeout(timer);
+                    cleanup();
+                    reject(new Error('Gagal memuat Google Sheets. Pastikan link bersifat Publik.'));
+                };
+
+                const sep = endpointUrl.includes('?') ? '&' : '?';
+                script.src = `${endpointUrl}${sep}tqx=out:json;responseHandler:${callbackName}&_=${Date.now()}`;
+                document.head.appendChild(script);
+            });
+        }
+
+        function normalizeDateToIso(rawVal, formattedVal = '') {
+            const candidates = [rawVal, formattedVal].filter(v => v !== null && v !== undefined && String(v).trim() !== '');
+            for (const cand of candidates) {
+                const str = String(cand).trim();
+                const gvizMatch = str.match(/Date\((\d{4}),\s*(\d{1,2}),\s*(\d{1,2})/i);
+                if (gvizMatch) {
+                    return `${gvizMatch[1]}-${String(parseInt(gvizMatch[2], 10) + 1).padStart(2, '0')}-${String(parseInt(gvizMatch[3], 10)).padStart(2, '0')}`;
+                }
+                const isoMatch = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+                if (isoMatch) {
+                    return `${isoMatch[1]}-${String(parseInt(isoMatch[2], 10)).padStart(2, '0')}-${String(parseInt(isoMatch[3], 10)).padStart(2, '0')}`;
+                }
+                const dmyMatch = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+                if (dmyMatch) {
+                    return `${dmyMatch[3]}-${String(parseInt(dmyMatch[2], 10)).padStart(2, '0')}-${String(parseInt(dmyMatch[1], 10)).padStart(2, '0')}`;
+                }
+            }
+            return '';
+        }
+
+        async function syncFromGoogleSheetAdmin(showFeedback = true) {
+            const sheetId = extractSpreadsheetId(adminState.gsheet.url);
+            if (!sheetId) {
+                if (showFeedback) showAdminToast('Isi URL Google Sheets terlebih dahulu pada tab Setelan.', 'info');
+                return;
+            }
+
+            const icon = document.getElementById('admin-sync-icon');
+            if (icon) icon.classList.add('fa-spin');
+
+            try {
+                const sheetName = (adminState.gsheet.sheetName || '').trim();
+                const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq${sheetName ? `?sheet=${encodeURIComponent(sheetName)}` : ''}`;
+                const parsedJson = await loadGoogleSheetViaJsonp(url);
+                if (!parsedJson || parsedJson.status === 'error' || !parsedJson.table) {
+                    throw new Error('Google Sheets mengembalikan error atau akses belum Publik.');
+                }
+
+                const rows = parsedJson.table.rows || [];
+                const groupedMap = new Map();
+
+                rows.forEach((row) => {
+                    const cells = row.c || [];
+                    const getTxt = (i) => {
+                        const c = cells[i];
+                        if (!c) return '';
+                        if (c.f !== undefined && c.f !== null && String(c.f).trim() !== '') return String(c.f).trim();
+                        if (c.v !== undefined && c.v !== null) return String(c.v).trim();
+                        return '';
+                    };
+
+                    const isoDate = normalizeDateToIso(cells[0]?.v, cells[0]?.f);
+                    const tukName = getTxt(1);
+                    if (!isoDate || !tukName || tukName.toLowerCase().includes('nama_tuk') || tukName.toLowerCase() === 'nama tuk') return;
+
+                    const parsedSchemes = parseSchemesFromItem({ skema: getTxt(2) || 'Housekeeper', asesiCount: getTxt(3) || '0' });
+                    const rowAssessors = [];
+                    for (let cIdx = 4; cIdx < cells.length; cIdx++) {
+                        const val = getTxt(cIdx);
+                        if (val && !val.toLowerCase().startsWith('asesor_')) rowAssessors.push(val);
+                    }
+
+                    const groupKey = `${isoDate}__${tukName.toLowerCase()}`;
+                    if (!groupedMap.has(groupKey)) {
+                        groupedMap.set(groupKey, {
+                            id: `gs-${groupedMap.size + 1}`,
+                            date: isoDate,
+                            tuk: tukName,
+                            schemes: [...parsedSchemes],
+                            assessors: [...rowAssessors]
+                        });
+                    } else {
+                        const existing = groupedMap.get(groupKey);
+                        parsedSchemes.forEach((sc) => {
+                            const found = existing.schemes.find(x => x.name.toLowerCase() === sc.name.toLowerCase());
+                            if (found) found.asesi += sc.asesi;
+                            else existing.schemes.push({ ...sc });
+                        });
+                        rowAssessors.forEach((a) => {
+                            if (!existing.assessors.includes(a)) existing.assessors.push(a);
+                        });
+                    }
+                });
+
+                const merged = Array.from(groupedMap.values()).map((entry) => ({
+                    ...entry,
+                    skema: entry.schemes.map(s => s.name).join('; '),
+                    asesiCount: String(entry.schemes.reduce((s, x) => s + (parseInt(x.asesi, 10) || 0), 0))
+                }));
+
+                if (merged.length > 0) {
+                    adminState.schedules = merged;
+                    saveAdminState();
+                    renderAdminScheduleView();
+                    if (showFeedback) showAdminToast(`Berhasil menarik ${merged.length} jadwal UJK dari Google Sheets.`, 'success');
+                } else if (showFeedback) {
+                    showAdminToast('Tidak ditemukan baris jadwal valid pada Google Sheets.', 'error');
+                }
+            } catch (err) {
+                if (showFeedback) showAdminToast(err.message || 'Gagal sinkronisasi Google Sheets.', 'error');
+            } finally {
+                if (icon) icon.classList.remove('fa-spin');
+            }
+        }
+
+        function saveAdminGsheetSettings() {
+            const urlVal = document.getElementById('admin-gsheet-url').value.trim();
+            const sheetVal = document.getElementById('admin-gsheet-sheet').value.trim() || 'Jadwal_UJK';
+            const intervalVal = document.getElementById('admin-gsheet-interval').value || '10';
+
+            adminState.gsheet = { url: urlVal, sheetName: sheetVal, syncInterval: intervalVal };
+            saveAdminState();
+            applyAdminSettingsToUI();
+
+            if (extractSpreadsheetId(urlVal)) {
+                syncFromGoogleSheetAdmin(true);
+            } else {
+                showAdminToast('Pengaturan koneksi Sheets disimpan.', 'info');
+            }
+        }
+
+        function resetDemoSchedules() {
+            adminState.schedules = [...DEFAULT_SCHEDULES];
+            saveAdminState();
+            renderAdminScheduleView();
+            showAdminToast('Data jadwal contoh dipulihkan.', 'info');
+        }
+
+        function saveAdminDisplaySettings() {
+            adminState.settings.badge = document.getElementById('admin-set-badge').value.trim() || 'LSP PEKERJA DOMESTIK RATU KOMPETENSI INDONESIA';
+            adminState.settings.title = document.getElementById('admin-set-title').value.trim() || 'JADWAL UJK LSP RATU KOMPETENSI INDONESIA';
+            adminState.settings.subtitle = document.getElementById('admin-set-subtitle').value.trim();
+            adminState.settings.rowsPerPage = document.getElementById('admin-set-rows').value;
+            adminState.settings.slideInterval = document.getElementById('admin-set-slide').value;
+            adminState.settings.runningText = document.getElementById('admin-set-running').value.trim();
+
+            saveAdminState();
+            showAdminToast('Pengaturan display TV berhasil disimpan & disinkronkan.', 'success');
+        }
+
+        /* =====================================================================
+           7B. PENGIRIMAN LAPORAN OTOMATIS TANPA SENTUHAN KE WHATSAPP (API)
+        ===================================================================== */
+        function handleWaProviderChange() {
+            const provider = document.getElementById('wa-provider-select')?.value || 'fonnte';
+            const endpointWrap = document.getElementById('wa-custom-endpoint-wrap');
+            const tokenLabel = document.getElementById('wa-token-label');
+            const endpointInput = document.getElementById('wa-endpoint-input');
+
+            if (provider === 'fonnte') {
+                if (endpointWrap) endpointWrap.classList.add('hidden');
+                if (tokenLabel) tokenLabel.textContent = 'API Token Fonnte';
+            } else if (provider === 'wablas') {
+                if (endpointWrap) endpointWrap.classList.remove('hidden');
+                if (tokenLabel) tokenLabel.textContent = 'API Token Wablas';
+                if (endpointInput && !endpointInput.value) {
+                    endpointInput.placeholder = 'https://solo.wablas.com/api/send-message';
+                }
+            } else {
+                if (endpointWrap) endpointWrap.classList.remove('hidden');
+                if (tokenLabel) tokenLabel.textContent = 'Secret Key / Header Auth (Opsional)';
+                if (endpointInput && !endpointInput.value) {
+                    endpointInput.placeholder = 'https://script.google.com/macros/s/xxxxx/exec';
+                }
+            }
+        }
+
+        function updateWhatsAppStatusUI() {
+            const wa = adminState.whatsapp || {};
+            const badge = document.getElementById('wa-gateway-status-badge');
+            const logEl = document.getElementById('wa-last-sent-info');
+            const isConfigured = Boolean((wa.target || '').trim() && ((wa.token || '').trim() || (wa.endpoint || '').trim()));
+
+            if (badge) {
+                if (isConfigured && wa.autoMode !== 'off') {
+                    badge.textContent = `Otomatis Aktif (${wa.scheduleTime || '15:30'} WIB)`;
+                    badge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-[#064E3B]/80 text-[#A7F3D0] border border-[#34D399]/60';
+                } else if (isConfigured) {
+                    badge.textContent = 'Terhubung (Mode Manual)';
+                    badge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-[#1E3A8A]/80 text-[#93C5FD] border border-[#3B82F6]/60';
+                } else {
+                    badge.textContent = 'Belum Aktif';
+                    badge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-[#0B1120] text-[#94A3B8] border border-[#334155]';
+                }
+            }
+
+            if (logEl) {
+                logEl.textContent = `Log Terakhir: ${wa.lastSentLog || 'Belum ada pengiriman otomatis'}`;
+            }
+        }
+
+        function saveWhatsAppSettings() {
+            adminState.whatsapp = {
+                ...adminState.whatsapp,
+                provider: document.getElementById('wa-provider-select')?.value || 'fonnte',
+                target: (document.getElementById('wa-target-input')?.value || '').trim(),
+                token: (document.getElementById('wa-token-input')?.value || '').trim(),
+                endpoint: (document.getElementById('wa-endpoint-input')?.value || '').trim(),
+                autoMode: document.getElementById('wa-auto-mode')?.value || 'daily_time',
+                scheduleTime: document.getElementById('wa-schedule-time')?.value || '15:30',
+                reportScope: document.getElementById('wa-report-scope')?.value || 'today'
+            };
+
+            saveAdminState();
+            updateWhatsAppStatusUI();
+            showAdminToast('Konfigurasi laporan otomatis WhatsApp berhasil disimpan.', 'success');
+        }
+
+        function buildWhatsAppReportMessage(triggerReason = 'Laporan Harian Otomatis') {
+            const wa = adminState.whatsapp || {};
+            const todayIso = getRelativeIsoDate(0);
+            const allList = Array.isArray(adminState.schedules) ? adminState.schedules : [];
+            const targetList = (wa.reportScope === 'filter')
+                ? getFilteredAdminSchedules()
+                : allList.filter(item => item.date === todayIso);
+
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB`;
+            const headerDate = formatTanggalDenganHari(todayIso);
+
+            let totalAsesi = 0;
+            const schemeTotals = { Housekeeper: 0, 'Caretaker 1': 0, 'Babysitter 1': 0 };
+
+            const batchLines = targetList.map((item, idx) => {
+                const schemes = parseSchemesFromItem(item);
+                const itemAsesi = getItemTotalAsesi(item);
+                totalAsesi += itemAsesi;
+
+                schemes.forEach((sc) => {
+                    const lower = sc.name.toLowerCase();
+                    if (lower.includes('housekeeper')) schemeTotals.Housekeeper += sc.asesi;
+                    else if (lower.includes('caretaker')) schemeTotals['Caretaker 1'] += sc.asesi;
+                    else if (lower.includes('babysitter')) schemeTotals['Babysitter 1'] += sc.asesi;
+                });
+
+                const schemeStr = schemes.map(s => `${s.name} (${s.asesi})`).join(', ');
+                const assessorStr = (item.assessors || []).join(', ') || '-';
+                return [
+                    `*${idx + 1}. ${item.tuk}* (${formatTanggalDenganHari(item.date)})`,
+                    `   • Skema: ${schemeStr}`,
+                    `   • Asesor: ${assessorStr}`
+                ].join('\n');
+            });
+
+            const summarySection = targetList.length > 0
+                ? [
+                    `*RINGKASAN PELAKSANAAN:*`,
+                    `• Jumlah TUK: *${targetList.length} Lokasi*`,
+                    `• Total Asesi: *${totalAsesi} Orang* (HK: ${schemeTotals.Housekeeper}, CT1: ${schemeTotals['Caretaker 1']}, BS1: ${schemeTotals['Babysitter 1']})`,
+                    ``,
+                    `*RINCIAN JADWAL PER TUK:*`,
+                    batchLines.join('\n\n')
+                ].join('\n')
+                : `_Tidak ada jadwal UJK tercatat pada periode laporan ini._`;
+
+            return [
+                `*LAPORAN JADWAL PELAKSANAAN UJK*`,
+                `*LSP Pekerja Domestik Ratu Kompetensi Indonesia*`,
+                `Tanggal: ${headerDate} (${timeStr})`,
+                `Pemicu: ${triggerReason}`,
+                `----------------------------------------`,
+                summarySection,
+                `----------------------------------------`,
+                `_Terkirim otomatis dari Sistem Jadwal LSP RKI_`
+            ].join('\n');
+        }
+
+        async function sendWhatsAppDailyReport(isSilent = false, triggerReason = 'Kirim Manual / Tes API') {
+            const wa = adminState.whatsapp || {};
+            const target = (wa.target || '').trim();
+            const token = (wa.token || '').trim();
+            const endpoint = (wa.endpoint || '').trim();
+            const provider = wa.provider || 'fonnte';
+
+            if (!target || (!token && !endpoint)) {
+                if (!isSilent) {
+                    switchAdminTab('settings');
+                    showAdminToast('Lengkapi Nomor Tujuan dan API Token WhatsApp di tab Setelan terlebih dahulu.', 'error');
+                }
+                return false;
+            }
+
+            const messageText = buildWhatsAppReportMessage(triggerReason);
+
+            try {
+                let fetchUrl = '';
+                let fetchOptions = {};
+
+                if (provider === 'fonnte') {
+                    fetchUrl = 'https://api.fonnte.com/send';
+                    const formData = new FormData();
+                    formData.append('target', target);
+                    formData.append('message', messageText);
+                    formData.append('countryCode', '62');
+                    fetchOptions = {
+                        method: 'POST',
+                        headers: { Authorization: token },
+                        body: formData
+                    };
+                } else if (provider === 'wablas') {
+                    fetchUrl = endpoint || 'https://solo.wablas.com/api/send-message';
+                    fetchOptions = {
+                        method: 'POST',
+                        headers: {
+                            Authorization: token,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ phone: target, message: messageText })
+                    };
+                } else {
+                    if (!endpoint) throw new Error('URL Custom Webhook belum diisi.');
+                    fetchUrl = endpoint;
+                    fetchOptions = {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            secret: token,
+                            target: target,
+                            message: messageText,
+                            sentAt: new Date().toISOString()
+                        })
+                    };
+                }
+
+                const resp = await fetch(fetchUrl, fetchOptions);
+                if (provider !== 'webhook' && !resp.ok) {
+                    throw new Error(`HTTP ${resp.status} dari server WhatsApp Gateway.`);
+                }
+
+                const now = new Date();
+                const logStamp = `Terkirim ${formatTanggalDenganHari(getRelativeIsoDate(0))} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB (${triggerReason})`;
+                adminState.whatsapp.lastSentDate = getRelativeIsoDate(0);
+                adminState.whatsapp.lastSentLog = logStamp;
+                saveAdminState();
+                updateWhatsAppStatusUI();
+
+                if (!isSilent) {
+                    showAdminToast('Laporan WhatsApp berhasil dikirim via API Gateway!', 'success');
+                }
+                return true;
+            } catch (err) {
+                console.error('WhatsApp API error:', err);
+                const errLog = `Gagal kirim (${err.message || 'Cek koneksi/CORS'})`;
+                adminState.whatsapp.lastSentLog = errLog;
+                saveAdminState();
+                updateWhatsAppStatusUI();
+
+                if (!isSilent) {
+                    showAdminToast(`Gagal mengirim ke WhatsApp API: ${err.message}`, 'error');
+                }
+                return false;
+            }
+        }
+
+        function startWhatsAppAutoScheduler() {
+            setInterval(() => {
+                const wa = adminState.whatsapp || {};
+                if (wa.autoMode === 'off') return;
+                if (!wa.target || (!wa.token && !wa.endpoint)) return;
+
+                const now = new Date();
+                const currentHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+                const targetHHMM = wa.scheduleTime || '15:30';
+                const todayIso = getRelativeIsoDate(0);
+
+                if (currentHHMM === targetHHMM && wa.lastSentDate !== todayIso) {
+                    adminState.whatsapp.lastSentDate = todayIso;
+                    saveAdminState();
+                    sendWhatsAppDailyReport(true, `Jadwal Otomatis ${targetHHMM} WIB`);
+                }
+            }, 20000);
+        }
+
+        function copyGoogleAppsScriptWa() {
+            const wa = adminState.whatsapp || {};
+            const targetPhone = wa.target || '6281328971444';
+            const apiToken = wa.token || 'ISI_TOKEN_FONNTE_ANDA';
+
+            const gasCode = `function kirimLaporanHarianLSPKeWhatsApp() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Jadwal_UJK') || ss.getSheets()[0];
+  var rows = sheet.getDataRange().getValues();
+  var todayStr = Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd');
+
+  var lines = [
+    '*LAPORAN OTOMATIS JADWAL UJK*',
+    '*LSP Pekerja Domestik Ratu Kompetensi Indonesia*',
+    'Tanggal: ' + todayStr,
+    '----------------------------------------'
+  ];
+
+  var count = 0;
+  for (var i = 1; i < rows.length; i++) {
+    var rowDate = rows[i][0] instanceof Date
+      ? Utilities.formatDate(rows[i][0], 'Asia/Jakarta', 'yyyy-MM-dd')
+      : String(rows[i][0]).trim();
+    if (rowDate === todayStr) {
+      count++;
+      lines.push('*' + count + '. ' + rows[i][1] + '*');
+      lines.push('   • Skema: ' + rows[i][2] + ' (' + rows[i][3] + ' Asesi)');
+      lines.push('   • Asesor: ' + [rows[i][4], rows[i][5], rows[i][6]].filter(Boolean).join(', '));
+    }
+  }
+
+  if (count === 0) lines.push('_Tidak ada jadwal UJK pada tanggal hari ini._');
+
+  UrlFetchApp.fetch('https://api.fonnte.com/send', {
+    method: 'post',
+    headers: { Authorization: '${apiToken}' },
+    payload: {
+      target: '${targetPhone}',
+      message: lines.join('\\n'),
+      countryCode: '62'
+    }
+  });
+}`;
+
+            const tempArea = document.createElement('textarea');
+            tempArea.value = gasCode;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempArea);
+            showAdminToast('Script Google Apps Script WA 24 Jam berhasil disalin ke clipboard!', 'success');
+        }
+
+        function applyAdminSettingsToUI() {
+            const setVal = (id, val) => {
+                const el = document.getElementById(id);
+                if (el && val !== undefined && val !== null) el.value = val;
+            };
+
+            const f = adminState.filter || {};
+            setVal('admin-date-filter', f.mode || 'last_2_days');
+
+            const g = adminState.gsheet || {};
+            setVal('admin-gsheet-url', g.url || '');
+            setVal('admin-gsheet-sheet', g.sheetName || 'Jadwal_UJK');
+            setVal('admin-gsheet-interval', g.syncInterval || '10');
+
+            const statusBadge = document.getElementById('admin-gsheet-status-badge');
+            if (statusBadge) {
+                if (extractSpreadsheetId(g.url)) {
+                    statusBadge.textContent = 'Terhubung Real-Time';
+                    statusBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded bg-[#064E3B]/80 text-[#A7F3D0] border border-[#34D399]/60';
+                } else {
+                    statusBadge.textContent = 'Belum Terhubung';
+                    statusBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded bg-[#0B1120] text-[#94A3B8] border border-[#334155]';
+                }
+            }
+
+            const s = adminState.settings || {};
+            setVal('admin-set-badge', s.badge || '');
+            setVal('admin-set-title', s.title || '');
+            setVal('admin-set-subtitle', s.subtitle || '');
+            setVal('admin-set-rows', s.rowsPerPage || '4');
+            setVal('admin-set-slide', s.slideInterval || '10');
+            setVal('admin-set-running', s.runningText || '');
+
+            const wa = adminState.whatsapp || {};
+            setVal('wa-provider-select', wa.provider || 'fonnte');
+            setVal('wa-target-input', wa.target || '');
+            setVal('wa-token-input', wa.token || '');
+            setVal('wa-endpoint-input', wa.endpoint || '');
+            setVal('wa-auto-mode', wa.autoMode || 'daily_time');
+            setVal('wa-schedule-time', wa.scheduleTime || '15:30');
+            setVal('wa-report-scope', wa.reportScope || 'today');
+            handleWaProviderChange();
+            updateWhatsAppStatusUI();
+
+            const auth = adminState.auth || {};
+            setVal('admin-auth-username', auth.username || 'admin');
+            setVal('admin-auth-password', auth.password || 'lsp2026');
+        }
+
+        /* =====================================================================
+           7. INISIALISASI SAAT HALAMAN SELESAI DIMUAT
+        ===================================================================== */
+        window.addEventListener('storage', (e) => {
+            if (e.key === STORAGE_KEY) {
+                loadAdminState();
+                applyAdminSettingsToUI();
+                renderAdminScheduleView();
+                renderMasterDataViews();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadAdminState();
+            checkAdminAuthSession();
+            applyAdminSettingsToUI();
+            renderAdminScheduleView();
+            renderMasterDataViews();
+            startWhatsAppAutoScheduler();
+        });
+    </script>
+</body>
+</html>
