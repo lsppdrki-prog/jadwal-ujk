@@ -6,10 +6,10 @@
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Display Jadwal UJK - Sistem Informasi Pelaksanaan Asesmen</title>
 
-    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <!-- Google Fonts: Inter, JetBrains Mono & Amiri (Arabic) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
 
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -213,7 +213,7 @@
                             <i class="fa-solid fa-circle-check text-[#34D399] text-[11px]"></i>
                             <span id="last-sync-time">Data Siap</span>
                         </span>
-                        <button id="btn-manual-sync" onclick="manualSyncNow()" title="Sinkronkan Data Google Sheets Sekarang" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-[#FFFFFF] text-xs font-extrabold transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#38BDF8]">
+                        <button id="btn-manual-sync" onclick="manualSyncNow()" title="Sinkronkan Data Sekarang" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-[#FFFFFF] text-xs font-extrabold transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#38BDF8]">
                             <i id="icon-manual-sync" class="fa-solid fa-arrows-rotate text-[11px]"></i>
                             <span>Sync</span>
                         </button>
@@ -318,6 +318,28 @@
         </div>
 
         <div class="flex-1 overflow-y-auto p-5 space-y-4">
+            <!-- BAGIAN 0: CLOUD SYNC REAL-TIME DARI HP ADMIN -->
+            <section class="bg-[#162033] border-2 border-[#38BDF8]/50 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-extrabold text-[#F8FAFC] uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-down text-[#38BDF8]"></i> Sinkronisasi Cloud HP Admin ↔ TV
+                    </h3>
+                    <span id="cloud-drawer-status" class="text-[11px] font-bold px-2 py-0.5 rounded bg-[#0B1120] text-[#94A3B8] border border-[#334155]">Belum Terhubung</span>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[#CBD5E1] mb-1">URL Web App Cloud Sync (Dari Dashboard Admin)</label>
+                    <input type="url" id="cloud-webapp-url-input" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full bg-[#0B1120] border border-[#334155] rounded-xl px-3 py-2 text-xs font-mono text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]">
+                </div>
+                <div class="flex gap-2">
+                    <button type="button" onclick="connectCloudSyncFromDrawer()" class="flex-1 bg-[#0284C7] hover:bg-[#0369A1] text-[#FFFFFF] font-black text-xs py-2.5 px-3 rounded-xl transition cursor-pointer">
+                        <i class="fa-solid fa-link mr-1"></i> Hubungkan Cloud TV
+                    </button>
+                    <button type="button" onclick="disconnectCloudSyncFromDrawer()" class="bg-[#0B1120] hover:bg-[#7F1D1D] text-[#E2E8F0] hover:text-[#FFFFFF] border border-[#334155] font-bold text-xs py-2.5 px-3 rounded-xl transition cursor-pointer">
+                        Putuskan
+                    </button>
+                </div>
+            </section>
+
             <!-- BAGIAN 1: SINKRONISASI GOOGLE SHEETS -->
             <section class="bg-[#162033] border border-[#283548] rounded-2xl p-4 space-y-3">
                 <div class="flex items-center justify-between">
@@ -378,9 +400,7 @@
                     <div>
                         <label class="block text-xs font-bold text-[#CBD5E1] mb-1">Pemicu Otomatis Bel Pemberitahuan</label>
                         <select id="setting-auto-bell" class="w-full bg-[#0B1120] border border-[#334155] rounded-xl px-3 py-2 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]">
-                            <option value="slide_and_status">Setiap Ganti Slide, Status & Jam 12:00 ISOMA</option>
-                            <option value="slide_only">Setiap Pergantian Slide Halaman & ISOMA</option>
-                            <option value="status_only">Pergantian Status (07:30, 08:00, 15:23) & 12:00 ISOMA</option>
+                            <option value="status_only" selected>Pergantian Status (07:30, 08:00, 15:24) & 12:00 ISOMA</option>
                             <option value="off">Manual (Klik Tombol Bel Saja)</option>
                         </select>
                     </div>
@@ -435,6 +455,11 @@
 
     <!-- LAYAR ANIMASI PIXEL ART WAKTU ISOMA (12:00 - 13:00 WIB) -->
     <div id="isoma-pixel-overlay" class="hidden fixed inset-0 z-50 bg-[#070B14] flex flex-col justify-between overflow-hidden select-none">
+        <!-- Player Audio YouTube Tersembunyi (Video ID: 2dAysYOQHJI) -->
+        <div id="isoma-youtube-audio-wrap" class="fixed -left-[9999px] -top-[9999px] w-1 h-1 opacity-0 pointer-events-none overflow-hidden" aria-hidden="true">
+            <div id="isoma-youtube-player"></div>
+        </div>
+
         <!-- Kanvas Video Animasi Pixel Art -->
         <canvas id="isoma-pixel-canvas" class="absolute inset-0 w-full h-full" style="image-rendering: pixelated; image-rendering: crisp-edges;"></canvas>
 
@@ -468,16 +493,30 @@
         </div>
 
         <!-- Konten Tengah Overlay ISOMA -->
-        <div class="relative z-10 flex-1 flex flex-col items-center justify-end pb-8 sm:pb-12 px-4 text-center pointer-events-none">
-            <div class="max-w-3xl bg-[#0B1120]/80 backdrop-blur-sm border-2 border-[#F59E0B]/70 rounded-3xl px-6 sm:px-10 py-5 sm:py-6 shadow-[0_16px_48px_rgba(0,0,0,0.85)]">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#78350F]/80 border border-[#FBBF24]/60 text-[#FDE68A] font-mono text-xs sm:text-sm font-extrabold uppercase tracking-wider mb-2">
+        <div class="relative z-10 flex-1 flex flex-col items-center justify-end pb-6 sm:pb-10 px-4 text-center pointer-events-none">
+            <div class="max-w-4xl w-full bg-[#0B1120]/85 backdrop-blur-sm border-2 border-[#F59E0B]/70 rounded-3xl px-5 sm:px-10 py-4 sm:py-6 shadow-[0_16px_48px_rgba(0,0,0,0.85)] space-y-2.5 sm:space-y-3">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#78350F]/80 border border-[#FBBF24]/60 text-[#FDE68A] font-mono text-xs sm:text-sm font-extrabold uppercase tracking-wider">
                     <span>12:00 – 13:00 WIB</span>
                 </div>
-                <h2 class="text-2xl sm:text-4xl lg:text-5xl font-black text-[#FFFFFF] tracking-tight drop-shadow">
+                <h2 class="text-xl sm:text-3xl lg:text-4xl font-black text-[#FFFFFF] tracking-tight drop-shadow">
                     ISTIRAHAT, SHOLAT & MAKAN
                 </h2>
-                <p class="text-sm sm:text-lg lg:text-xl font-semibold text-[#E2E8F0] mt-2 leading-relaxed">
-                    Kepada seluruh <span class="text-[#FCD34D] font-extrabold">Asesi, Asesor & Panitia TUK</span> dipersilakan beristirahat. Pelaksanaan Uji Kompetensi akan dilanjutkan kembali tepat pukul <span class="text-[#38BDF8] font-mono font-black">13:00 WIB</span>.
+
+                <!-- Kutipan Ayat Suci Al-Qur'an (QS. Ad-Duha: 4) -->
+                <div class="bg-[#111827]/90 border border-[#FBBF24]/40 rounded-2xl px-4 sm:px-7 py-3 sm:py-4 space-y-1.5 shadow-inner">
+                    <p dir="rtl" lang="ar" style="font-family: 'Amiri', serif;" class="text-2xl sm:text-4xl lg:text-[42px] font-bold text-[#FDE68A] leading-relaxed tracking-normal drop-shadow">
+                        وَلَلْاٰخِرَةُ خَيْرٌ لَّكَ مِنَ الْاُوْلٰى ۗ
+                    </p>
+                    <p class="text-xs sm:text-base lg:text-lg font-extrabold italic text-[#38BDF8] tracking-wide">
+                        Wa lal-ākhiratu khairul laka minal-ūlā
+                    </p>
+                    <p class="text-xs sm:text-sm lg:text-base font-semibold text-[#F8FAFC]">
+                        Artinya: <span class="text-[#FCD34D]">"Sungguh, akhirat itu lebih baik bagimu daripada yang permulaan (dunia)"</span>
+                    </p>
+                </div>
+
+                <p class="text-sm sm:text-lg lg:text-xl font-extrabold text-[#E2E8F0] leading-relaxed">
+                    Istirahat dulu ya kawan jangan kerja terus. Pelaksanaan Uji Kompetensi akan dilanjutkan kembali tepat pukul <span class="text-[#38BDF8] font-mono font-black">13:00 WIB</span>.
                 </p>
             </div>
         </div>
@@ -557,6 +596,7 @@
            A. KONFIGURASI DEFAULT & STATE APLIKASI
         ===================================================================== */
         const STORAGE_KEY = 'lsp_display_ujk_v10_tv_only';
+        const LOCKED_CLOUD_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyIBayigfmLDqPfcWAh4TiRJHQELs8iYHhyb-G53qXNxcaBRJnOtNHYJj9lSGg0mCU/exec';
         const STANDARD_START_MINUTES = 8 * 60;       // 08:00 WIB
         const STANDARD_END_MINUTES = (15 * 60) + 23; // 15:23 WIB
 
@@ -578,7 +618,7 @@
         const DEFAULT_SCHEDULES = [
             {
                 id: 'demo-1',
-                date: getRelativeIsoDate(-3),
+                date: getRelativeIsoDate(-2),
                 tuk: 'TUK Sewaktu Ruang Praktik 01',
                 schemes: [
                     { name: 'Housekeeper', asesi: 12 },
@@ -590,7 +630,7 @@
             },
             {
                 id: 'demo-2',
-                date: getRelativeIsoDate(-2),
+                date: getRelativeIsoDate(-1),
                 tuk: 'TUK Mandiri Ruang Praktik 02',
                 schemes: [
                     { name: 'Caretaker 1', asesi: 10 },
@@ -627,6 +667,10 @@
                 sheetName: 'Jadwal_UJK',
                 syncInterval: '10'
             },
+            cloud: {
+                webAppUrl: '',
+                updatedAt: 0
+            },
             settings: {
                 badge: 'LSP PEKERJA DOMESTIK RATU KOMPETENSI INDONESIA',
                 title: 'JADWAL UJK LSP RATU KOMPETENSI INDONESIA',
@@ -635,7 +679,7 @@
                 slideInterval: '10',
                 runningText: 'Selamat datang di Tempat Uji Kompetensi (TUK). Peserta Uji Kompetensi dimohon hadir 30 menit sebelum jadwal dimulai dengan membawa kartu identitas dan kelengkapan portofolio.',
                 bellStyle: 'airport_chime',
-                autoBell: 'slide_and_status',
+                autoBell: 'status_only',
                 isomaScreen: 'auto'
             }
         };
@@ -655,12 +699,37 @@
                     if (parsed.gsheet) {
                         appState.gsheet = { ...appState.gsheet, ...parsed.gsheet };
                     }
+                    if (parsed.cloud) {
+                        appState.cloud = { ...appState.cloud, ...parsed.cloud };
+                    }
                     if (parsed.settings) {
                         appState.settings = { ...appState.settings, ...parsed.settings };
                     }
                 }
             } catch (err) {
                 console.warn('Gagal memuat state dari localStorage:', err);
+            } finally {
+                // Kunci URL Web App Cloud secara permanen di halaman index.html
+                appState.cloud = {
+                    ...(appState.cloud || {}),
+                    webAppUrl: LOCKED_CLOUD_WEBAPP_URL
+                };
+            }
+        }
+
+        function initCloudUrlFromQuery() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                if (params.get('cloud')) {
+                    if (window.history && window.history.replaceState) {
+                        window.history.replaceState({}, document.title, window.location.pathname);
+                    }
+                }
+            } catch (e) {
+                console.warn('Gagal membersihkan parameter cloud:', e);
+            } finally {
+                appState.cloud.webAppUrl = LOCKED_CLOUD_WEBAPP_URL;
+                saveAppState();
             }
         }
 
@@ -673,8 +742,10 @@
         }
 
         function applySettingsToUI() {
+            appState.cloud.webAppUrl = LOCKED_CLOUD_WEBAPP_URL;
             const s = appState.settings;
             const g = appState.gsheet;
+            const c = appState.cloud || {};
             const f = appState.filter;
 
             const badgeEl = document.getElementById('header-badge-text');
@@ -695,9 +766,22 @@
             setVal('gsheet-url-input', g.url || '');
             setVal('gsheet-sheet-name', g.sheetName || 'Jadwal_UJK');
             setVal('gsheet-sync-interval', g.syncInterval || '10');
+            setVal('cloud-webapp-url-input', LOCKED_CLOUD_WEBAPP_URL);
+
+            const cloudInputEl = document.getElementById('cloud-webapp-url-input');
+            if (cloudInputEl) {
+                cloudInputEl.readOnly = true;
+                cloudInputEl.title = 'URL Cloud dikunci secara permanen untuk halaman ini';
+            }
+
+            const cloudDrawerStatus = document.getElementById('cloud-drawer-status');
+            if (cloudDrawerStatus) {
+                cloudDrawerStatus.textContent = 'Terkunci & Aktif';
+                cloudDrawerStatus.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-[#064E3B]/80 text-[#A7F3D0] border border-[#34D399]/60';
+            }
 
             setVal('setting-bell-style', s.bellStyle || 'airport_chime');
-            setVal('setting-auto-bell', s.autoBell || 'slide_and_status');
+            setVal('setting-auto-bell', s.autoBell === 'slide_only' ? 'off' : (s.autoBell === 'slide_and_status' ? 'status_only' : (s.autoBell || 'status_only')));
             setVal('setting-isoma-screen', s.isomaScreen || 'auto');
 
             setVal('setting-badge', s.badge || '');
@@ -1370,14 +1454,6 @@
             appState.currentPage = appState.currentPage < totalPages ? appState.currentPage + 1 : 1;
             renderScheduleTable(true);
             restartSlideProgressBar();
-
-            const bellMode = appState.settings.autoBell || 'slide_and_status';
-            if (isAuto && (bellMode === 'slide_and_status' || bellMode === 'slide_only')) {
-                triggerStationAnnouncement('SLIDE_CHANGE', {
-                    currentPage: appState.currentPage,
-                    totalPages: totalPages
-                });
-            }
         }
 
         /* =====================================================================
@@ -1846,7 +1922,105 @@
         }
 
         function manualSyncNow() {
-            fetchGoogleSheetData(true);
+            if (appState.cloud && (appState.cloud.webAppUrl || '').trim()) {
+                pullCloudSyncData(true);
+            } else {
+                fetchGoogleSheetData(true);
+            }
+        }
+
+        /* =====================================================================
+           H2. SINKRONISASI REAL-TIME LINTAS PERANGKAT DARI HP ADMIN (CLOUD)
+        ===================================================================== */
+        let cloudSyncTimer = null;
+
+        async function pullCloudSyncData(isManual = false) {
+            const webAppUrl = (appState.cloud?.webAppUrl || '').trim();
+            if (!webAppUrl) return;
+
+            const syncIcon = document.getElementById('icon-manual-sync');
+            if (syncIcon) syncIcon.classList.add('fa-spin');
+
+            try {
+                const sep = webAppUrl.includes('?') ? '&' : '?';
+                const resp = await fetch(`${webAppUrl}${sep}action=get_state&_=${Date.now()}`, {
+                    redirect: 'follow',
+                    method: 'GET'
+                });
+                if (!resp.ok) {
+                    throw new Error(`HTTP ${resp.status} dari Cloud Sync`);
+                }
+                const data = await resp.json();
+
+                if (data && Array.isArray(data.schedules)) {
+                    const prevSnapshot = JSON.stringify({
+                        schedules: appState.schedules,
+                        settings: appState.settings
+                    });
+
+                    appState.schedules = data.schedules;
+                    if (data.settings) {
+                        appState.settings = { ...appState.settings, ...data.settings };
+                    }
+                    appState.cloud.updatedAt = Number(data.updatedAt) || Date.now();
+                    saveAppState();
+
+                    const nextSnapshot = JSON.stringify({
+                        schedules: appState.schedules,
+                        settings: appState.settings
+                    });
+
+                    if (prevSnapshot !== nextSnapshot || isManual) {
+                        applySettingsToUI();
+                        renderScheduleTable(true);
+                        startAutoPagination();
+                        checkAutoIsomaScreen();
+                    }
+
+                    updateConnectionUI(true, 'Cloud TV Aktif');
+                    const now = new Date();
+                    const syncTimeEl = document.getElementById('last-sync-time');
+                    if (syncTimeEl) {
+                        syncTimeEl.textContent = `Cloud ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+                    }
+
+                    if (isManual) {
+                        showToast(`Berhasil sinkron ${data.schedules.length} jadwal UJK dari Cloud Admin.`, 'success');
+                    }
+                }
+            } catch (err) {
+                console.warn('Cloud sync TV error:', err);
+                if (isManual) {
+                    showToast(`Gagal sinkronisasi Cloud: ${err.message}`, 'error');
+                }
+            } finally {
+                if (syncIcon) syncIcon.classList.remove('fa-spin');
+            }
+        }
+
+        function startCloudSyncPolling() {
+            if (cloudSyncTimer) clearInterval(cloudSyncTimer);
+            const webAppUrl = (appState.cloud?.webAppUrl || '').trim();
+            if (!webAppUrl) return;
+
+            updateConnectionUI(true, 'Cloud TV Aktif');
+            pullCloudSyncData(false);
+            cloudSyncTimer = setInterval(() => pullCloudSyncData(false), 5000);
+        }
+
+        function connectCloudSyncFromDrawer() {
+            appState.cloud.webAppUrl = LOCKED_CLOUD_WEBAPP_URL;
+            saveAppState();
+            applySettingsToUI();
+            startCloudSyncPolling();
+            pullCloudSyncData(true);
+        }
+
+        function disconnectCloudSyncFromDrawer() {
+            appState.cloud.webAppUrl = LOCKED_CLOUD_WEBAPP_URL;
+            saveAppState();
+            applySettingsToUI();
+            showToast('URL Cloud sudah dikunci permanen untuk halaman ini.', 'info');
         }
 
         /* =====================================================================
@@ -1920,9 +2094,9 @@
                     renderScheduleTable(false);
                     checkAutoIsomaScreen();
 
-                    const bellMode = appState.settings.autoBell || 'slide_and_status';
+                    const bellMode = appState.settings.autoBell || 'status_only';
                     const allowScheduledBell = bellMode !== 'off';
-                    const allowStatusBell = bellMode === 'slide_and_status' || bellMode === 'status_only';
+                    const allowStatusBell = bellMode !== 'off';
 
                     if (allowScheduledBell && hh === '12' && mm === '00') {
                         triggerStationAnnouncement('ISOMA_1200');
@@ -1943,12 +2117,85 @@
         /* =====================================================================
            I2. VIDEO ANIMASI PIXEL ART LAYAR ISOMA (12:00 - 13:00 WIB)
         ===================================================================== */
+        const ISOMA_YOUTUBE_VIDEO_ID = '2dAysYOQHJI';
         let isomaAnimFrameId = null;
         let isomaManualPreview = false;
         let isomaDismissedForToday = '';
         let isomaMusicTimer = null;
         let isomaMusicMuted = false;
         let isomaNoteStep = 0;
+        let isomaYtPlayer = null;
+        let isomaYtReady = false;
+        let isomaYtFailed = false;
+        let isomaWantsAudioPlaying = false;
+
+        function initIsomaYouTubeAudioPlayer() {
+            if (isomaYtPlayer || isomaYtFailed) return;
+
+            if (!window.YT || !window.YT.Player) {
+                if (!document.getElementById('yt-iframe-api-script')) {
+                    const tag = document.createElement('script');
+                    tag.id = 'yt-iframe-api-script';
+                    tag.src = 'https://www.youtube.com/iframe_api';
+                    tag.onerror = () => {
+                        isomaYtFailed = true;
+                        if (isomaWantsAudioPlaying && !isomaMusicMuted) {
+                            startFallbackChiptuneAudio();
+                        }
+                    };
+                    document.head.appendChild(tag);
+                }
+                return;
+            }
+
+            try {
+                isomaYtPlayer = new YT.Player('isoma-youtube-player', {
+                    height: '1',
+                    width: '1',
+                    videoId: ISOMA_YOUTUBE_VIDEO_ID,
+                    playerVars: {
+                        autoplay: 0,
+                        controls: 0,
+                        disablekb: 1,
+                        fs: 0,
+                        loop: 1,
+                        playlist: ISOMA_YOUTUBE_VIDEO_ID,
+                        modestbranding: 1,
+                        playsinline: 1,
+                        rel: 0
+                    },
+                    events: {
+                        onReady: (event) => {
+                            isomaYtReady = true;
+                            event.target.setVolume(80);
+                            if (isomaWantsAudioPlaying && !isomaMusicMuted) {
+                                event.target.unMute();
+                                event.target.playVideo();
+                            }
+                        },
+                        onStateChange: (event) => {
+                            // Pastikan berulang terus selama layar ISOMA tampil
+                            if (event.data === YT.PlayerState.ENDED && isomaWantsAudioPlaying && !isomaMusicMuted) {
+                                event.target.seekTo(0);
+                                event.target.playVideo();
+                            }
+                        },
+                        onError: () => {
+                            isomaYtFailed = true;
+                            if (isomaWantsAudioPlaying && !isomaMusicMuted) {
+                                startFallbackChiptuneAudio();
+                            }
+                        }
+                    }
+                });
+            } catch (e) {
+                isomaYtFailed = true;
+            }
+        }
+
+        window.onYouTubeIframeAPIReady = function () {
+            initIsomaYouTubeAudioPlayer();
+        };
 
         function updateIsomaAudioButtonUI() {
             const btn = document.getElementById('btn-toggle-isoma-audio');
@@ -1977,7 +2224,30 @@
         }
 
         function startIsomaAmbientAudio() {
-            stopIsomaAmbientAudio();
+            isomaWantsAudioPlaying = true;
+            if (isomaMusicMuted) return;
+
+            initIsomaYouTubeAudioPlayer();
+
+            // Prioritas 1: Putar langsung audio YouTube (https://www.youtube.com/watch?v=2dAysYOQHJI)
+            if (isomaYtReady && isomaYtPlayer && !isomaYtFailed) {
+                stopFallbackChiptuneAudio();
+                try {
+                    isomaYtPlayer.unMute();
+                    isomaYtPlayer.setVolume(80);
+                    isomaYtPlayer.playVideo();
+                    return;
+                } catch (err) {
+                    console.warn('YouTube player gagal diputar, beralih ke audio cadangan:', err);
+                }
+            }
+
+            // Cadangan otomatis jika YouTube sedang memuat / offline
+            startFallbackChiptuneAudio();
+        }
+
+        function startFallbackChiptuneAudio() {
+            stopFallbackChiptuneAudio();
             if (isomaMusicMuted) return;
 
             try {
@@ -1986,22 +2256,57 @@
                 if (!audioCtx) audioCtx = new AudioContextClass();
                 if (audioCtx.state === 'suspended') audioCtx.resume();
 
-                // Melodi pentatonik lembut bergaya music-box / pixel lounge (C Major 9)
-                const melodyNotes = [
-                    523.25, 659.25, 783.99, 987.77,
-                    880.00, 783.99, 659.25, 587.33,
-                    523.25, 587.33, 659.25, 783.99,
-                    659.25, 587.33, 493.88, 523.25
-                ];
-                const bassNotes = [
-                    261.63, 0, 196.00, 0,
-                    220.00, 0, 174.61, 0,
-                    261.63, 0, 220.00, 0,
-                    196.00, 0, 196.00, 0
+                // Melodi nostalgia pastoral bergaya Harvest Moon (Town / Spring Afternoon)
+                const harvestMoonScore = [
+                    // Frasa 1: C5 - E5 - G5 - A5 - G5 - E5 - D5 - E5
+                    { lead: 523.25, bass: 130.81, dur: 0.42 },
+                    { lead: 659.25, bass: 0,      dur: 0.42 },
+                    { lead: 783.99, bass: 196.00, dur: 0.42 },
+                    { lead: 880.00, bass: 0,      dur: 0.42 },
+                    { lead: 783.99, bass: 130.81, dur: 0.42 },
+                    { lead: 659.25, bass: 0,      dur: 0.42 },
+                    { lead: 587.33, bass: 196.00, dur: 0.42 },
+                    { lead: 659.25, bass: 0,      dur: 0.42 },
+
+                    // Frasa 2: F5 - A5 - G5 - E5 - D5 - C5 - D5 - (jeda)
+                    { lead: 698.46, bass: 174.61, dur: 0.42 },
+                    { lead: 880.00, bass: 0,      dur: 0.42 },
+                    { lead: 783.99, bass: 130.81, dur: 0.42 },
+                    { lead: 659.25, bass: 0,      dur: 0.42 },
+                    { lead: 587.33, bass: 196.00, dur: 0.42 },
+                    { lead: 523.25, bass: 0,      dur: 0.42 },
+                    { lead: 587.33, bass: 196.00, dur: 0.65 },
+                    { lead: 0,      bass: 0,      dur: 0.20 },
+
+                    // Frasa 3: C5 - E5 - G5 - C6 - B5 - A5 - G5 - E5
+                    { lead: 523.25, bass: 130.81, dur: 0.42 },
+                    { lead: 659.25, bass: 0,      dur: 0.42 },
+                    { lead: 783.99, bass: 196.00, dur: 0.42 },
+                    { lead: 1046.50, bass: 0,     dur: 0.42 },
+                    { lead: 987.77, bass: 220.00, dur: 0.42 },
+                    { lead: 880.00, bass: 0,      dur: 0.42 },
+                    { lead: 783.99, bass: 164.81, dur: 0.42 },
+                    { lead: 659.25, bass: 0,      dur: 0.42 },
+
+                    // Frasa 4 (Resolusi Hangat): F5 - E5 - D5 - E5 - C5 - (jeda)
+                    { lead: 698.46, bass: 174.61, dur: 0.42 },
+                    { lead: 659.25, bass: 0,      dur: 0.42 },
+                    { lead: 587.33, bass: 196.00, dur: 0.42 },
+                    { lead: 659.25, bass: 196.00, dur: 0.42 },
+                    { lead: 523.25, bass: 130.81, dur: 0.85 },
+                    { lead: 0,      bass: 0,      dur: 0.35 }
                 ];
 
                 const playStep = () => {
                     if (isomaMusicMuted) return;
+                    if (isomaYtReady && isomaYtPlayer && !isomaYtFailed) {
+                        try {
+                            if (isomaYtPlayer.getPlayerState() === YT.PlayerState.PLAYING) {
+                                stopFallbackChiptuneAudio();
+                                return;
+                            }
+                        } catch (e) {}
+                    }
                     const overlay = document.getElementById('isoma-pixel-overlay');
                     if (!overlay || overlay.classList.contains('hidden')) {
                         stopIsomaAmbientAudio();
@@ -2013,9 +2318,10 @@
                     }
 
                     const now = audioCtx.currentTime;
-                    const idx = isomaNoteStep % melodyNotes.length;
-                    const leadFreq = melodyNotes[idx];
-                    const bassFreq = bassNotes[idx];
+                    const step = harvestMoonScore[isomaNoteStep % harvestMoonScore.length];
+                    const leadFreq = step.lead;
+                    const bassFreq = step.bass;
+                    const noteDur = step.dur || 0.42;
 
                     if (leadFreq > 0) {
                         const osc = audioCtx.createOscillator();
@@ -2024,13 +2330,13 @@
                         osc.frequency.setValueAtTime(leadFreq, now);
 
                         gain.gain.setValueAtTime(0.0008, now);
-                        gain.gain.exponentialRampToValueAtTime(0.055, now + 0.04);
-                        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.62);
+                        gain.gain.exponentialRampToValueAtTime(0.065, now + 0.03);
+                        gain.gain.exponentialRampToValueAtTime(0.0008, now + noteDur + 0.14);
 
                         osc.connect(gain);
                         gain.connect(audioCtx.destination);
                         osc.start(now);
-                        osc.stop(now + 0.65);
+                        osc.stop(now + noteDur + 0.16);
                     }
 
                     if (bassFreq > 0) {
@@ -2040,29 +2346,39 @@
                         bassOsc.frequency.setValueAtTime(bassFreq, now);
 
                         bassGain.gain.setValueAtTime(0.0008, now);
-                        bassGain.gain.exponentialRampToValueAtTime(0.045, now + 0.06);
-                        bassGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.95);
+                        bassGain.gain.exponentialRampToValueAtTime(0.05, now + 0.04);
+                        bassGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.72);
 
                         bassOsc.connect(bassGain);
                         bassGain.connect(audioCtx.destination);
                         bassOsc.start(now);
-                        bassOsc.stop(now + 1.0);
+                        bassOsc.stop(now + 0.75);
                     }
 
                     isomaNoteStep += 1;
                 };
 
                 playStep();
-                isomaMusicTimer = setInterval(playStep, 540);
+                isomaMusicTimer = setInterval(playStep, 430);
             } catch (err) {
                 console.warn('Audio ISOMA tidak dapat diputar:', err);
             }
         }
 
-        function stopIsomaAmbientAudio() {
+        function stopFallbackChiptuneAudio() {
             if (isomaMusicTimer) {
                 clearInterval(isomaMusicTimer);
                 isomaMusicTimer = null;
+            }
+        }
+
+        function stopIsomaAmbientAudio() {
+            isomaWantsAudioPlaying = false;
+            stopFallbackChiptuneAudio();
+            if (isomaYtReady && isomaYtPlayer) {
+                try {
+                    isomaYtPlayer.pauseVideo();
+                } catch (e) {}
             }
         }
 
@@ -2553,12 +2869,15 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             loadAppState();
+            initCloudUrlFromQuery();
             applySettingsToUI();
             renderScheduleTable(false);
             startLiveClock();
             startAutoPagination();
             startGoogleSheetPolling();
+            startCloudSyncPolling();
             init3DLogoAnimation();
+            initIsomaYouTubeAudioPlayer();
         });
     </script>
 </body>

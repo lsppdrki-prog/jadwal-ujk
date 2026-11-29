@@ -32,6 +32,9 @@
     <!-- SheetJS (Excel Export) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
+    <!-- QRCode.js untuk Tautan Cepat Google TV -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
     <style>
         html, body {
             background-color: #0B1120;
@@ -148,9 +151,9 @@
                         <span class="px-2 py-0.5 rounded bg-[#1E3A8A] text-[#EFF6FF] border border-[#3B82F6]/40 text-[10px] font-extrabold uppercase tracking-wider">
                             ADMIN JADWAL UJK
                         </span>
-                        <span id="sync-tv-indicator" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold text-[#34D399]">
-                            <span class="w-2 h-2 rounded-full bg-[#34D399] animate-pulse"></span>
-                            Sinkron TV Aktif
+                        <span id="sync-tv-indicator" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold text-[#94A3B8]">
+                            <span id="sync-tv-dot" class="w-2 h-2 rounded-full bg-[#38BDF8]"></span>
+                            <span id="sync-tv-text">Mode Lokal (Atur Cloud di Setelan)</span>
                         </span>
                     </div>
                     <h1 class="text-sm sm:text-xl font-black text-[#F8FAFC] truncate mt-0.5">
@@ -244,9 +247,9 @@
             </div>
 
             <div class="pt-2.5 border-t border-[#283548] grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-end gap-2">
-                <button type="button" onclick="syncFromGoogleSheetAdmin(true)" class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#0B1120] hover:bg-[#1E3A8A] text-[#38BDF8] border border-[#38BDF8]/50 text-xs font-extrabold transition cursor-pointer min-h-[42px]">
-                    <i id="admin-sync-icon" class="fa-solid fa-arrows-rotate"></i>
-                    <span>Sync Sheets</span>
+                <button type="button" onclick="syncCrossDeviceNow(true)" class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#0B1120] hover:bg-[#1E3A8A] text-[#38BDF8] border border-[#38BDF8]/50 text-xs font-extrabold transition cursor-pointer min-h-[42px]">
+                    <i id="admin-sync-icon" class="fa-solid fa-cloud-arrow-up"></i>
+                    <span>Sync Perangkat</span>
                 </button>
                 <button type="button" onclick="printJadwalReport()" class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#1E3A8A] hover:bg-[#2563EB] text-[#FFFFFF] border border-[#60A5FA]/50 text-xs font-extrabold transition cursor-pointer min-h-[42px]">
                     <i class="fa-solid fa-print"></i>
@@ -426,6 +429,76 @@
         ================================================================== -->
         <section id="panel-settings" class="hidden space-y-5">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <!-- Kartu 0 (Penuh): Sinkronisasi Cloud Lintas Perangkat (HP Admin <-> Google TV) -->
+                <div class="lg:col-span-2 bg-[#111827] border-2 border-[#38BDF8]/60 rounded-2xl p-4 sm:p-5 space-y-4 shadow-[0_8px_28px_rgba(2,132,199,0.18)]">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#283548]">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-10 h-10 rounded-xl bg-[#0284C7] text-[#FFFFFF] flex items-center justify-center shadow">
+                                <i class="fa-solid fa-cloud-arrow-up text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm sm:text-base font-black text-[#F8FAFC] uppercase tracking-wider">
+                                    Sinkronisasi Cloud Lintas Perangkat (HP Admin ↔ Google TV)
+                                </h3>
+                                <p class="text-[11px] text-[#CBD5E1]">
+                                    Hubungkan sekali agar setiap perubahan jadwal di HP Admin otomatis tampil di layar Google TV dalam 5 detik.
+                                </p>
+                            </div>
+                        </div>
+                        <span id="cloud-sync-status-badge" class="text-[11px] font-extrabold px-3 py-1 rounded-lg bg-[#0B1120] text-[#94A3B8] border border-[#334155]">
+                            Belum Terhubung Cloud
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+                        <div class="lg:col-span-2 space-y-3">
+                            <div>
+                                <label class="block text-xs font-bold text-[#CBD5E1] mb-1">
+                                    URL Web App Google Apps Script (<code class="text-[#38BDF8]">https://script.google.com/macros/s/.../exec</code>)
+                                </label>
+                                <input type="url" id="admin-cloud-webapp-url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full min-h-[44px] bg-[#0B1120] border border-[#38BDF8]/60 rounded-xl px-3 py-2 text-xs font-mono text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]">
+                            </div>
+
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="saveCloudWebAppSettings()" class="flex-1 sm:flex-none min-h-[44px] px-4 py-2.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-[#FFFFFF] font-black text-xs transition cursor-pointer shadow">
+                                    <i class="fa-solid fa-link mr-1.5"></i> Hubungkan & Sinkronkan Sekarang
+                                </button>
+                                <button type="button" onclick="copyCloudSyncAppsScript()" class="flex-1 sm:flex-none min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#1E3A8A] hover:bg-[#2563EB] text-[#FFFFFF] border border-[#60A5FA]/50 font-extrabold text-xs transition cursor-pointer">
+                                    <i class="fa-solid fa-code mr-1.5"></i> 1. Salin Script Cloud
+                                </button>
+                                <button type="button" onclick="copyConnectedTvLink()" class="flex-1 sm:flex-none min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#064E3B] hover:bg-[#047857] text-[#A7F3D0] border border-[#34D399]/50 font-extrabold text-xs transition cursor-pointer">
+                                    <i class="fa-solid fa-tv mr-1.5"></i> 2. Salin Link TV Terhubung
+                                </button>
+                            </div>
+
+                            <div class="bg-[#0B1120] border border-[#283548] rounded-xl p-3 text-[11px] text-[#CBD5E1] space-y-1">
+                                <div class="font-extrabold text-[#38BDF8]">Cara Aktivasi 2 Menit (Sekali Saja):</div>
+                                <ol class="list-decimal list-inside space-y-0.5 text-[#94A3B8]">
+                                    <li>Buka Google Sheets Anda → klik <strong>Ekstensi</strong> → <strong>Apps Script</strong>, lalu tempel kode dari tombol <strong>"1. Salin Script Cloud"</strong>.</li>
+                                    <li>Klik <strong>Terapkan (Deploy)</strong> → <strong>Deployment Baru</strong> → Pilih jenis <strong>Aplikasi Web</strong> → Akses: <strong>Siapa saja (Anyone)</strong> → Salin URL <code>/exec</code> & tempel di atas.</li>
+                                    <li>Klik <strong>"2. Salin Link TV Terhubung"</strong> lalu buka link tersebut di browser <strong>Google TV</strong> (otomatis tersimpan permanen di TV).</li>
+                                </ol>
+                                <div id="cloud-last-sync-log" class="pt-1 font-mono text-[11px] text-[#34D399]">
+                                    Status Cloud: Menunggu konfigurasi URL Web App
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- QR Code / Tautan Instan Google TV -->
+                        <div class="bg-[#0B1120] border border-[#283548] rounded-2xl p-3.5 flex flex-col items-center justify-center text-center space-y-2">
+                            <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#38BDF8]">
+                                QR / Link Cepat Layar TV
+                            </div>
+                            <div id="tv-pairing-qrcode" class="w-32 h-32 bg-[#FFFFFF] p-2 rounded-xl flex items-center justify-center text-[#0B1120] text-[10px] font-bold">
+                                Hubungkan Cloud untuk QR TV
+                            </div>
+                            <p class="text-[10px] text-[#94A3B8] leading-snug">
+                                Scan QR atau buka <strong>Link TV Terhubung</strong> di Google TV agar sinkron otomatis.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Kartu 1: Koneksi Google Sheets -->
                 <div class="bg-[#111827] border-2 border-[#283548] rounded-2xl p-4 sm:p-5 space-y-3.5">
                     <div class="flex items-center justify-between pb-2.5 border-b border-[#283548]">
@@ -756,6 +829,7 @@
            1. KONSTANTA & DATA MASTER DEFAULT LSP RATU KOMPETENSI INDONESIA
         ===================================================================== */
         const STORAGE_KEY = 'lsp_display_ujk_v10_tv_only';
+        const LOCKED_CLOUD_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyIBayigfmLDqPfcWAh4TiRJHQELs8iYHhyb-G53qXNxcaBRJnOtNHYJj9lSGg0mCU/exec';
         const SESSION_AUTH_KEY = 'lsp_admin_authenticated_session';
 
         const DEFAULT_MASTER_TUKS = [
@@ -838,6 +912,11 @@
                 sheetName: 'Jadwal_UJK',
                 syncInterval: '10'
             },
+            cloud: {
+                webAppUrl: LOCKED_CLOUD_WEBAPP_URL,
+                updatedAt: 0,
+                lastSyncLog: 'Terkunci ke Web App Cloud LSP RKI'
+            },
             settings: {
                 badge: 'LSP PEKERJA DOMESTIK RATU KOMPETENSI INDONESIA',
                 title: 'JADWAL UJK LSP RATU KOMPETENSI INDONESIA',
@@ -864,6 +943,7 @@
                 username: 'admin',
                 password: 'lsp2026'
             },
+            masterInitialized: false,
             masterTuks: [...DEFAULT_MASTER_TUKS],
             masterAssessors: [...DEFAULT_MASTER_ASSESSORS]
         };
@@ -880,35 +960,58 @@
                     if (Array.isArray(parsed.schedules)) adminState.schedules = parsed.schedules;
                     if (parsed.filter) adminState.filter = { ...adminState.filter, ...parsed.filter };
                     if (parsed.gsheet) adminState.gsheet = { ...adminState.gsheet, ...parsed.gsheet };
+                    if (parsed.cloud) adminState.cloud = { ...adminState.cloud, ...parsed.cloud };
                     if (parsed.settings) adminState.settings = { ...adminState.settings, ...parsed.settings };
                     if (parsed.whatsapp) adminState.whatsapp = { ...adminState.whatsapp, ...parsed.whatsapp };
                     if (parsed.auth) adminState.auth = { ...adminState.auth, ...parsed.auth };
-                    if (Array.isArray(parsed.masterTuks) && parsed.masterTuks.length > 0) {
-                        adminState.masterTuks = parsed.masterTuks;
-                    }
-                    if (Array.isArray(parsed.masterAssessors) && parsed.masterAssessors.length > 0) {
-                        adminState.masterAssessors = parsed.masterAssessors;
+                    if (parsed.masterInitialized) {
+                        adminState.masterInitialized = true;
+                        if (Array.isArray(parsed.masterTuks)) adminState.masterTuks = parsed.masterTuks;
+                        if (Array.isArray(parsed.masterAssessors)) adminState.masterAssessors = parsed.masterAssessors;
+                    } else {
+                        if (Array.isArray(parsed.masterTuks) && parsed.masterTuks.length > 0) {
+                            adminState.masterTuks = parsed.masterTuks;
+                        }
+                        if (Array.isArray(parsed.masterAssessors) && parsed.masterAssessors.length > 0) {
+                            adminState.masterAssessors = parsed.masterAssessors;
+                        }
                     }
                 }
             } catch (e) {
                 console.warn('Gagal memuat state admin:', e);
+            } finally {
+                // Kunci URL Web App Cloud secara permanen di halaman admin.html
+                adminState.cloud = {
+                    ...(adminState.cloud || {}),
+                    webAppUrl: LOCKED_CLOUD_WEBAPP_URL
+                };
             }
         }
 
-        function saveAdminState() {
+        function saveAdminState(skipCloudPush = false) {
             try {
+                adminState.cloud.webAppUrl = LOCKED_CLOUD_WEBAPP_URL;
+                adminState.masterInitialized = true;
+                if (!skipCloudPush) {
+                    adminState.cloud.updatedAt = Date.now();
+                }
                 const payload = {
                     schedules: adminState.schedules,
                     currentPage: 1,
                     filter: adminState.filter,
                     gsheet: adminState.gsheet,
+                    cloud: adminState.cloud,
                     settings: adminState.settings,
                     whatsapp: adminState.whatsapp,
                     auth: adminState.auth,
+                    masterInitialized: true,
                     masterTuks: adminState.masterTuks,
                     masterAssessors: adminState.masterAssessors
                 };
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+                if (!skipCloudPush && adminState.cloud && adminState.cloud.webAppUrl) {
+                    pushStateToCloud(true);
+                }
             } catch (e) {
                 console.warn('Gagal menyimpan state admin:', e);
             }
@@ -2105,7 +2208,314 @@
             adminState.settings.runningText = document.getElementById('admin-set-running').value.trim();
 
             saveAdminState();
-            showAdminToast('Pengaturan display TV berhasil disimpan & disinkronkan.', 'success');
+            showAdminToast('Pengaturan display TV berhasil disimpan & disinkronkan ke Cloud.', 'success');
+        }
+
+        /* =====================================================================
+           7A. SINKRONISASI CLOUD LINTAS PERANGKAT (HP ADMIN <-> GOOGLE TV)
+        ===================================================================== */
+        let cloudPushInFlight = false;
+
+        function getConnectedTvUrl() {
+            const webAppUrl = (adminState.cloud?.webAppUrl || '').trim();
+            const baseUrl = window.location.href.split('?')[0].replace(/admin\.html$/i, 'index.html');
+            if (!webAppUrl) return baseUrl;
+            return `${baseUrl}?cloud=${encodeURIComponent(webAppUrl)}`;
+        }
+
+        function updateCloudSyncUI() {
+            const webAppUrl = (adminState.cloud?.webAppUrl || '').trim();
+            const badge = document.getElementById('cloud-sync-status-badge');
+            const logEl = document.getElementById('cloud-last-sync-log');
+            const topIndicator = document.getElementById('sync-tv-indicator');
+            const topDot = document.getElementById('sync-tv-dot');
+            const topText = document.getElementById('sync-tv-text');
+            const qrWrap = document.getElementById('tv-pairing-qrcode');
+
+            if (webAppUrl) {
+                if (badge) {
+                    badge.textContent = 'Cloud Lintas Perangkat Aktif';
+                    badge.className = 'text-[11px] font-extrabold px-3 py-1 rounded-lg bg-[#064E3B]/80 text-[#A7F3D0] border border-[#34D399]/60';
+                }
+                if (topIndicator) topIndicator.className = 'hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold text-[#34D399]';
+                if (topDot) topDot.className = 'w-2 h-2 rounded-full bg-[#34D399] animate-pulse';
+                if (topText) topText.textContent = 'Cloud TV Terhubung';
+            } else {
+                if (badge) {
+                    badge.textContent = 'Belum Terhubung Cloud';
+                    badge.className = 'text-[11px] font-extrabold px-3 py-1 rounded-lg bg-[#0B1120] text-[#94A3B8] border border-[#334155]';
+                }
+                if (topIndicator) topIndicator.className = 'hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold text-[#94A3B8]';
+                if (topDot) topDot.className = 'w-2 h-2 rounded-full bg-[#38BDF8]';
+                if (topText) topText.textContent = 'Mode Lokal (Atur Cloud di Setelan)';
+            }
+
+            if (logEl) {
+                logEl.textContent = `Status Cloud: ${adminState.cloud?.lastSyncLog || 'Menunggu konfigurasi URL Web App'}`;
+            }
+
+            if (qrWrap) {
+                qrWrap.innerHTML = '';
+                if (webAppUrl && typeof QRCode !== 'undefined') {
+                    new QRCode(qrWrap, {
+                        text: getConnectedTvUrl(),
+                        width: 112,
+                        height: 112,
+                        colorDark: '#0B1120',
+                        colorLight: '#FFFFFF',
+                        correctLevel: QRCode.CorrectLevel.M
+                    });
+                } else {
+                    qrWrap.innerHTML = '<span class="text-[#475569] px-2">Hubungkan Cloud untuk QR TV</span>';
+                }
+            }
+        }
+
+        async function pushStateToCloud(isSilent = true) {
+            const webAppUrl = (adminState.cloud?.webAppUrl || '').trim();
+            if (!webAppUrl || cloudPushInFlight) return false;
+
+            cloudPushInFlight = true;
+            const icon = document.getElementById('admin-sync-icon');
+            if (icon) icon.classList.add('fa-spin');
+
+            try {
+                const syncPayload = {
+                    action: 'push_state',
+                    updatedAt: adminState.cloud.updatedAt || Date.now(),
+                    schedules: adminState.schedules,
+                    filter: adminState.filter,
+                    settings: adminState.settings,
+                    masterTuks: adminState.masterTuks,
+                    masterAssessors: adminState.masterAssessors
+                };
+
+                let deliveredViaNoCors = false;
+                try {
+                    const resp = await fetch(webAppUrl, {
+                        redirect: 'follow',
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(syncPayload)
+                    });
+                    if (!resp.ok) {
+                        throw new Error(`HTTP ${resp.status} dari Web App Cloud`);
+                    }
+                } catch (fetchErr) {
+                    // Pada lingkungan preview/sandbox atau browser ketat CORS, fetch standar dapat
+                    // melempar TypeError: Failed to fetch meskipun request tetap terkirim.
+                    // Lakukan fallback mode: 'no-cors' agar payload tetap masuk ke doPost(e).
+                    await fetch(webAppUrl, {
+                        redirect: 'follow',
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(syncPayload)
+                    });
+                    deliveredViaNoCors = true;
+                }
+
+                const now = new Date();
+                const stamp = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} WIB`;
+                adminState.cloud.lastSyncLog = deliveredViaNoCors
+                    ? `Dikirim ke Cloud (no-cors) pukul ${stamp}`
+                    : `Terkirim ke Cloud & TV pukul ${stamp}`;
+                saveAdminState(true);
+                updateCloudSyncUI();
+
+                if (!isSilent) {
+                    showAdminToast('Data jadwal & pengaturan TV berhasil dikirim ke Cloud!', 'success');
+                }
+                return true;
+            } catch (err) {
+                console.warn('Push Cloud fallback warning:', err);
+                adminState.cloud.lastSyncLog = `Gagal kirim ke Cloud (${err.message || 'Periksa URL Web App'})`;
+                saveAdminState(true);
+                updateCloudSyncUI();
+                if (!isSilent) {
+                    showAdminToast(`Gagal sinkronisasi ke Cloud: ${err.message}`, 'error');
+                }
+                return false;
+            } finally {
+                cloudPushInFlight = false;
+                if (icon) icon.classList.remove('fa-spin');
+            }
+        }
+
+        async function pullStateFromCloud(isManual = false) {
+            const webAppUrl = (adminState.cloud?.webAppUrl || '').trim();
+            if (!webAppUrl) return false;
+
+            const icon = document.getElementById('admin-sync-icon');
+            if (icon) icon.classList.add('fa-spin');
+
+            try {
+                const sep = webAppUrl.includes('?') ? '&' : '?';
+                const resp = await fetch(`${webAppUrl}${sep}action=get_state&_=${Date.now()}`, {
+                    redirect: 'follow',
+                    method: 'GET'
+                });
+                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                const data = await resp.json();
+
+                if (data && Array.isArray(data.schedules)) {
+                    const remoteUpdated = Number(data.updatedAt) || 0;
+                    const localUpdated = Number(adminState.cloud?.updatedAt) || 0;
+
+                    if (isManual || remoteUpdated > localUpdated) {
+                        adminState.schedules = data.schedules;
+                        if (data.settings) adminState.settings = { ...adminState.settings, ...data.settings };
+                        if (Array.isArray(data.masterTuks) && (data.masterInitialized || data.masterTuks.length > 0)) {
+                            adminState.masterTuks = data.masterTuks;
+                        }
+                        if (Array.isArray(data.masterAssessors) && (data.masterInitialized || data.masterAssessors.length > 0)) {
+                            adminState.masterAssessors = data.masterAssessors;
+                        }
+                        adminState.masterInitialized = true;
+                        adminState.cloud.updatedAt = remoteUpdated || Date.now();
+                        saveAdminState(true);
+                        applyAdminSettingsToUI();
+                        renderAdminScheduleView();
+                        renderMasterDataViews();
+                    }
+                    const now = new Date();
+                    const stamp = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} WIB`;
+                    adminState.cloud.lastSyncLog = `Tersinkron Cloud pukul ${stamp}`;
+                    updateCloudSyncUI();
+                    if (isManual) showAdminToast('Data Cloud berhasil disinkronkan antar perangkat.', 'success');
+                    return true;
+                }
+                return false;
+            } catch (err) {
+                if (isManual) showAdminToast(`Gagal menarik data Cloud: ${err.message}`, 'error');
+                return false;
+            } finally {
+                if (icon) icon.classList.remove('fa-spin');
+            }
+        }
+
+        async function syncCrossDeviceNow(showFeedback = true) {
+            const webAppUrl = (adminState.cloud?.webAppUrl || '').trim();
+            if (webAppUrl) {
+                await pushStateToCloud(!showFeedback);
+            } else if (extractSpreadsheetId(adminState.gsheet?.url)) {
+                await syncFromGoogleSheetAdmin(showFeedback);
+            } else if (showFeedback) {
+                switchAdminTab('settings');
+                showAdminToast('Hubungkan URL Web App Cloud di tab Setelan untuk sinkronisasi antar perangkat.', 'info');
+            }
+        }
+
+        function saveCloudWebAppSettings() {
+            adminState.cloud.webAppUrl = LOCKED_CLOUD_WEBAPP_URL;
+            adminState.cloud.updatedAt = Date.now();
+            saveAdminState(true);
+            updateCloudSyncUI();
+            pushStateToCloud(false);
+        }
+
+        function copyConnectedTvLink() {
+            const webAppUrl = (adminState.cloud?.webAppUrl || '').trim();
+            if (!webAppUrl) {
+                showAdminToast('Simpan URL Web App Cloud terlebih dahulu sebelum menyalin Link TV.', 'error');
+                return;
+            }
+            const tvUrl = getConnectedTvUrl();
+            const tempArea = document.createElement('textarea');
+            tempArea.value = tvUrl;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempArea);
+            showAdminToast('Link TV Terhubung berhasil disalin! Buka link ini di Google TV.', 'success');
+        }
+
+        function copyCloudSyncAppsScript() {
+            const gasScript = `// =====================================================================
+// GOOGLE APPS SCRIPT - SINKRONISASI REAL-TIME HP ADMIN <-> GOOGLE TV
+// LSP PEKERJA DOMESTIK RATU KOMPETENSI INDONESIA
+// =====================================================================
+function getCloudStorageSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('_LSP_CLOUD_JSON');
+  if (!sheet) {
+    sheet = ss.insertSheet('_LSP_CLOUD_JSON');
+    sheet.hideSheet();
+  }
+  return sheet;
+}
+
+function doGet(e) {
+  var sheet = getCloudStorageSheet_();
+  var lastCol = sheet.getLastColumn();
+  var rawJson = '';
+  if (lastCol > 0) {
+    var vals = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+    rawJson = vals.join('');
+  }
+  if (!rawJson) {
+    rawJson = JSON.stringify({ status: 'empty', schedules: [] });
+  }
+  var cb = e && e.parameter && e.parameter.callback;
+  if (cb) {
+    return ContentService.createTextOutput(cb + '(' + rawJson + ');')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService.createTextOutput(rawJson)
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var bodyStr = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
+  var payload = JSON.parse(bodyStr);
+
+  // 1. Simpan JSON lengkap untuk sinkronisasi instan HP Admin <-> Google TV
+  var sheet = getCloudStorageSheet_();
+  sheet.clearContents();
+  var chunkSize = 45000;
+  var chunks = [];
+  for (var i = 0; i < bodyStr.length; i += chunkSize) {
+    chunks.push(bodyStr.substring(i, i + chunkSize));
+  }
+  if (chunks.length > 0) {
+    sheet.getRange(1, 1, 1, chunks.length).setValues([chunks]);
+  }
+
+  // 2. Perbarui juga tab Jadwal_UJK agar terbaca rapi di Google Sheets
+  if (Array.isArray(payload.schedules)) {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var jadwalSheet = ss.getSheetByName('Jadwal_UJK') || ss.insertSheet('Jadwal_UJK');
+    jadwalSheet.clearContents();
+    var rows = [['Tanggal_UJK', 'Nama_TUK', 'Skema_Sertifikasi', 'Jumlah_Asesi', 'Asesor_1', 'Asesor_2', 'Asesor_3']];
+    payload.schedules.forEach(function(item) {
+      var asr = item.assessors || [];
+      var skemaStr = Array.isArray(item.schemes)
+        ? item.schemes.map(function(s) { return s.name + ' (' + s.asesi + ')'; }).join('; ')
+        : (item.skema || '');
+      rows.push([
+        item.date || '',
+        item.tuk || '',
+        skemaStr,
+        item.asesiCount || '0',
+        asr[0] || '',
+        asr[1] || '',
+        asr[2] || ''
+      ]);
+    });
+    jadwalSheet.getRange(1, 1, rows.length, 7).setValues(rows);
+  }
+
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, updatedAt: payload.updatedAt || Date.now() }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+            const tempArea = document.createElement('textarea');
+            tempArea.value = gasScript;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempArea);
+            showAdminToast('Kode Google Apps Script Cloud Sync berhasil disalin!', 'success');
         }
 
         /* =====================================================================
@@ -2404,6 +2814,15 @@
             const f = adminState.filter || {};
             setVal('admin-date-filter', f.mode || 'last_2_days');
 
+            const c = adminState.cloud || {};
+            setVal('admin-cloud-webapp-url', LOCKED_CLOUD_WEBAPP_URL);
+            const cloudUrlInput = document.getElementById('admin-cloud-webapp-url');
+            if (cloudUrlInput) {
+                cloudUrlInput.readOnly = true;
+                cloudUrlInput.title = 'URL Web App Cloud dikunci secara permanen';
+            }
+            updateCloudSyncUI();
+
             const g = adminState.gsheet || {};
             setVal('admin-gsheet-url', g.url || '');
             setVal('admin-gsheet-sheet', g.sheetName || 'Jadwal_UJK');
@@ -2463,6 +2882,9 @@
             renderAdminScheduleView();
             renderMasterDataViews();
             startWhatsAppAutoScheduler();
+            if (adminState.cloud && adminState.cloud.webAppUrl) {
+                pullStateFromCloud(false);
+            }
         });
     </script>
 </body>
