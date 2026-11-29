@@ -829,7 +829,7 @@
            1. KONSTANTA & DATA MASTER DEFAULT LSP RATU KOMPETENSI INDONESIA
         ===================================================================== */
         const STORAGE_KEY = 'lsp_display_ujk_v10_tv_only';
-        const LOCKED_CLOUD_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyIBayigfmLDqPfcWAh4TiRJHQELs8iYHhyb-G53qXNxcaBRJnOtNHYJj9lSGg0mCU/exec';
+        const LOCKED_CLOUD_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbynAEXprD9A4bOnbVtbgPeBX7HWbI2tQpNDRDLBosIY8w8TkRrmkd_GaSwbKX5cPA/exec';
         const SESSION_AUTH_KEY = 'lsp_admin_authenticated_session';
 
         const DEFAULT_MASTER_TUKS = [
@@ -852,12 +852,16 @@
             'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
         ];
 
+        function getWibDate() {
+            return new Date(Date.now() + 7 * 60 * 60 * 1000);
+        }
+
         function getRelativeIsoDate(offsetDays = 0) {
-            const d = new Date();
-            d.setDate(d.getDate() + offsetDays);
-            const yyyy = d.getFullYear();
-            const mm = String(d.getMonth() + 1).padStart(2, '0');
-            const dd = String(d.getDate()).padStart(2, '0');
+            const d = getWibDate();
+            d.setUTCDate(d.getUTCDate() + offsetDays);
+            const yyyy = d.getUTCFullYear();
+            const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+            const dd = String(d.getUTCDate()).padStart(2, '0');
             return `${yyyy}-${mm}-${dd}`;
         }
 
@@ -983,7 +987,8 @@
                 // Kunci URL Web App Cloud secara permanen di halaman admin.html
                 adminState.cloud = {
                     ...(adminState.cloud || {}),
-                    webAppUrl: LOCKED_CLOUD_WEBAPP_URL
+                    webAppUrl: LOCKED_CLOUD_WEBAPP_URL,
+                    updatedAt: adminState.cloud?.webAppUrl === LOCKED_CLOUD_WEBAPP_URL ? adminState.cloud.updatedAt : 0
                 };
             }
         }
@@ -993,7 +998,7 @@
                 adminState.cloud.webAppUrl = LOCKED_CLOUD_WEBAPP_URL;
                 adminState.masterInitialized = true;
                 if (!skipCloudPush) {
-                    adminState.cloud.updatedAt = Date.now();
+                    adminState.cloud.updatedAt = Math.max(Date.now(), (Number(adminState.cloud.updatedAt) || 0) + 1);
                 }
                 const payload = {
                     schedules: adminState.schedules,
@@ -1116,7 +1121,7 @@
                 return;
             }
             adminState.auth = { username: newUser, password: newPass };
-            saveAdminState();
+            saveAdminState(true);
             showAdminToast('Username & kata sandi login admin berhasil diperbarui.', 'success');
         }
 
@@ -1205,8 +1210,8 @@
             if (item.date > todayIso) {
                 return { label: 'TERJADWAL', cls: 'bg-[#1E3A8A]/70 text-[#BFDBFE] border-[#60A5FA]/60' };
             }
-            const now = new Date();
-            const nowMin = (now.getHours() * 60) + now.getMinutes();
+            const now = getWibDate();
+            const nowMin = (now.getUTCHours() * 60) + now.getUTCMinutes();
             if (nowMin >= 450 && nowMin < 480) {
                 return { label: 'PERSIAPAN', cls: 'bg-[#78350F]/80 text-[#FDE68A] border-[#FBBF24]/60' };
             }
@@ -1279,7 +1284,7 @@
         function handleAdminFilterChange() {
             const dateMode = document.getElementById('admin-date-filter')?.value || 'last_2_days';
             adminState.filter.mode = dateMode;
-            saveAdminState();
+            saveAdminState(true);
             renderAdminScheduleView();
         }
 
@@ -1397,10 +1402,10 @@
 
                         <!-- Tombol Aksi Ramah Sentuh -->
                         <div class="grid grid-cols-2 gap-2 pt-2.5 border-t border-[#283548]">
-                            <button type="button" onclick="openScheduleModal('${escapeHtml(item.id)}')" class="min-h-[42px] rounded-xl bg-[#1E293B] hover:bg-[#0284C7] text-[#F8FAFC] text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5">
+                            <button type="button" onclick="openScheduleModal(this.dataset.recordId)" data-record-id="${escapeHtml(item.id)}" class="min-h-[42px] rounded-xl bg-[#1E293B] hover:bg-[#0284C7] text-[#F8FAFC] text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5">
                                 <i class="fa-solid fa-pen"></i><span>Edit Jadwal</span>
                             </button>
-                            <button type="button" onclick="deleteScheduleItem('${escapeHtml(item.id)}')" class="min-h-[42px] rounded-xl bg-[#1E293B] hover:bg-[#881337] text-[#FB7185] hover:text-[#FFFFFF] text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5">
+                            <button type="button" onclick="deleteScheduleItem(this.dataset.recordId)" data-record-id="${escapeHtml(item.id)}" class="min-h-[42px] rounded-xl bg-[#1E293B] hover:bg-[#881337] text-[#FB7185] hover:text-[#FFFFFF] text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5">
                                 <i class="fa-solid fa-trash-can"></i><span>Hapus Jadwal</span>
                             </button>
                         </div>
@@ -1549,10 +1554,10 @@
                         ${t.address ? `<div class="text-[11px] text-[#94A3B8] truncate">${escapeHtml(t.address)}</div>` : ''}
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" onclick="editMasterTuk('${escapeHtml(t.id)}')" title="Edit TUK" class="w-9 h-9 rounded-lg bg-[#1E293B] hover:bg-[#0284C7] text-[#F8FAFC] flex items-center justify-center text-xs cursor-pointer">
+                        <button type="button" onclick="editMasterTuk(this.dataset.recordId)" data-record-id="${escapeHtml(t.id)}" title="Edit TUK" class="w-9 h-9 rounded-lg bg-[#1E293B] hover:bg-[#0284C7] text-[#F8FAFC] flex items-center justify-center text-xs cursor-pointer">
                             <i class="fa-solid fa-pen"></i>
                         </button>
-                        <button type="button" onclick="deleteMasterTuk('${escapeHtml(t.id)}')" title="Hapus TUK" class="w-9 h-9 rounded-lg bg-[#1E293B] hover:bg-[#881337] text-[#FB7185] hover:text-[#FFFFFF] flex items-center justify-center text-xs cursor-pointer">
+                        <button type="button" onclick="deleteMasterTuk(this.dataset.recordId)" data-record-id="${escapeHtml(t.id)}" title="Hapus TUK" class="w-9 h-9 rounded-lg bg-[#1E293B] hover:bg-[#881337] text-[#FB7185] hover:text-[#FFFFFF] flex items-center justify-center text-xs cursor-pointer">
                             <i class="fa-solid fa-trash-can"></i>
                         </button>
                     </div>
@@ -1644,10 +1649,10 @@
                         <div class="text-[11px] text-[#94A3B8] truncate">${escapeHtml(a.scheme || '')}</div>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" onclick="editMasterAssessor('${escapeHtml(a.id)}')" title="Edit Asesor" class="w-9 h-9 rounded-lg bg-[#1E293B] hover:bg-[#4F46E5] text-[#F8FAFC] flex items-center justify-center text-xs cursor-pointer">
+                        <button type="button" onclick="editMasterAssessor(this.dataset.recordId)" data-record-id="${escapeHtml(a.id)}" title="Edit Asesor" class="w-9 h-9 rounded-lg bg-[#1E293B] hover:bg-[#4F46E5] text-[#F8FAFC] flex items-center justify-center text-xs cursor-pointer">
                             <i class="fa-solid fa-pen"></i>
                         </button>
-                        <button type="button" onclick="deleteMasterAssessor('${escapeHtml(a.id)}')" title="Hapus Asesor" class="w-9 h-9 rounded-lg bg-[#1E293B] hover:bg-[#881337] text-[#FB7185] hover:text-[#FFFFFF] flex items-center justify-center text-xs cursor-pointer">
+                        <button type="button" onclick="deleteMasterAssessor(this.dataset.recordId)" data-record-id="${escapeHtml(a.id)}" title="Hapus Asesor" class="w-9 h-9 rounded-lg bg-[#1E293B] hover:bg-[#881337] text-[#FB7185] hover:text-[#FFFFFF] flex items-center justify-center text-xs cursor-pointer">
                             <i class="fa-solid fa-trash-can"></i>
                         </button>
                     </div>
@@ -2073,19 +2078,67 @@
 
         function normalizeDateToIso(rawVal, formattedVal = '') {
             const candidates = [rawVal, formattedVal].filter(v => v !== null && v !== undefined && String(v).trim() !== '');
+            const bulanMap = {
+                jan: 1, januari: 1, january: 1,
+                feb: 2, februari: 2, february: 2,
+                mar: 3, maret: 3, march: 3,
+                apr: 4, april: 4,
+                mei: 5, may: 5,
+                jun: 6, juni: 6, june: 6,
+                jul: 7, juli: 7, july: 7,
+                agu: 8, ags: 8, agustus: 8, aug: 8, august: 8,
+                sep: 9, sept: 9, september: 9,
+                okt: 10, oktober: 10, oct: 10, october: 10,
+                nov: 11, november: 11,
+                des: 12, desember: 12, dec: 12, december: 12
+            };
+
+            function validIso(year, month, day) {
+                const iso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const date = new Date(iso + 'T00:00:00Z');
+                return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === iso ? iso : '';
+            }
+
             for (const cand of candidates) {
                 const str = String(cand).trim();
+
                 const gvizMatch = str.match(/Date\((\d{4}),\s*(\d{1,2}),\s*(\d{1,2})/i);
                 if (gvizMatch) {
-                    return `${gvizMatch[1]}-${String(parseInt(gvizMatch[2], 10) + 1).padStart(2, '0')}-${String(parseInt(gvizMatch[3], 10)).padStart(2, '0')}`;
+                    const y = gvizMatch[1];
+                    const m = String(parseInt(gvizMatch[2], 10) + 1).padStart(2, '0');
+                    const d = String(parseInt(gvizMatch[3], 10)).padStart(2, '0');
+                    const iso = validIso(y, m, d);
+                    if (iso) return iso;
                 }
+
                 const isoMatch = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
                 if (isoMatch) {
-                    return `${isoMatch[1]}-${String(parseInt(isoMatch[2], 10)).padStart(2, '0')}-${String(parseInt(isoMatch[3], 10)).padStart(2, '0')}`;
+                    const iso = validIso(isoMatch[1], isoMatch[2], isoMatch[3]);
+                    if (iso) return iso;
                 }
+
                 const dmyMatch = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
                 if (dmyMatch) {
-                    return `${dmyMatch[3]}-${String(parseInt(dmyMatch[2], 10)).padStart(2, '0')}-${String(parseInt(dmyMatch[1], 10)).padStart(2, '0')}`;
+                    let p1 = parseInt(dmyMatch[1], 10);
+                    let p2 = parseInt(dmyMatch[2], 10);
+                    const y = dmyMatch[3];
+                    if (p1 <= 12 && p2 > 12) {
+                        const tmp = p1; p1 = p2; p2 = tmp;
+                    }
+                    const iso = validIso(y, p2, p1);
+                    if (iso) return iso;
+                }
+
+                const cleaned = str.replace(/^[a-zA-Z]+,\s*/, '');
+                const textMatch = cleaned.match(/(\d{1,2})\s+([a-zA-Z]+)\s+(\d{4})/);
+                if (textMatch) {
+                    const dayNum = parseInt(textMatch[1], 10);
+                    const monthKey = textMatch[2].toLowerCase();
+                    const yearNum = textMatch[3];
+                    if (bulanMap[monthKey]) {
+                        const iso = validIso(yearNum, bulanMap[monthKey], dayNum);
+                        if (iso) return iso;
+                    }
                 }
             }
             return '';
@@ -2182,7 +2235,7 @@
             const intervalVal = document.getElementById('admin-gsheet-interval').value || '10';
 
             adminState.gsheet = { url: urlVal, sheetName: sheetVal, syncInterval: intervalVal };
-            saveAdminState();
+            saveAdminState(true);
             applyAdminSettingsToUI();
 
             if (extractSpreadsheetId(urlVal)) {
@@ -2214,7 +2267,7 @@
         /* =====================================================================
            7A. SINKRONISASI CLOUD LINTAS PERANGKAT (HP ADMIN <-> GOOGLE TV)
         ===================================================================== */
-        let cloudPushInFlight = false;
+        let cloudPushQueue = Promise.resolve();
 
         function getConnectedTvUrl() {
             const webAppUrl = (adminState.cloud?.webAppUrl || '').trim();
@@ -2271,11 +2324,15 @@
             }
         }
 
-        async function pushStateToCloud(isSilent = true) {
-            const webAppUrl = (adminState.cloud?.webAppUrl || '').trim();
-            if (!webAppUrl || cloudPushInFlight) return false;
+        function pushStateToCloud(isSilent = true) {
+            cloudPushQueue = cloudPushQueue.then(() => sendStateToCloud(isSilent));
+            return cloudPushQueue;
+        }
 
-            cloudPushInFlight = true;
+        async function sendStateToCloud(isSilent) {
+            const webAppUrl = (adminState.cloud?.webAppUrl || '').trim();
+            if (!webAppUrl) return false;
+
             const icon = document.getElementById('admin-sync-icon');
             if (icon) icon.classList.add('fa-spin');
 
@@ -2286,6 +2343,7 @@
                     schedules: adminState.schedules,
                     filter: adminState.filter,
                     settings: adminState.settings,
+                    masterInitialized: true,
                     masterTuks: adminState.masterTuks,
                     masterAssessors: adminState.masterAssessors
                 };
@@ -2295,19 +2353,23 @@
                     const resp = await fetch(webAppUrl, {
                         redirect: 'follow',
                         method: 'POST',
+                        signal: AbortSignal.timeout(15000),
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                         body: JSON.stringify(syncPayload)
                     });
                     if (!resp.ok) {
                         throw new Error(`HTTP ${resp.status} dari Web App Cloud`);
                     }
+                    if ((await resp.json())?.ok !== true) throw new Error('Cloud menolak perubahan.');
                 } catch (fetchErr) {
+                    if (!(fetchErr instanceof TypeError)) throw fetchErr;
                     // Pada lingkungan preview/sandbox atau browser ketat CORS, fetch standar dapat
                     // melempar TypeError: Failed to fetch meskipun request tetap terkirim.
                     // Lakukan fallback mode: 'no-cors' agar payload tetap masuk ke doPost(e).
                     await fetch(webAppUrl, {
                         redirect: 'follow',
                         method: 'POST',
+                        signal: AbortSignal.timeout(15000),
                         mode: 'no-cors',
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                         body: JSON.stringify(syncPayload)
@@ -2315,8 +2377,8 @@
                     deliveredViaNoCors = true;
                 }
 
-                const now = new Date();
-                const stamp = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} WIB`;
+                const now = getWibDate();
+                const stamp = `${String(now.getUTCHours()).padStart(2, '0')}:${String(now.getUTCMinutes()).padStart(2, '0')}:${String(now.getUTCSeconds()).padStart(2, '0')} WIB`;
                 adminState.cloud.lastSyncLog = deliveredViaNoCors
                     ? `Dikirim ke Cloud (no-cors) pukul ${stamp}`
                     : `Terkirim ke Cloud & TV pukul ${stamp}`;
@@ -2324,7 +2386,8 @@
                 updateCloudSyncUI();
 
                 if (!isSilent) {
-                    showAdminToast('Data jadwal & pengaturan TV berhasil dikirim ke Cloud!', 'success');
+                    showAdminToast(deliveredViaNoCors ? 'Permintaan dikirim. Cloud belum mengonfirmasi penyimpanan.' : 'Data jadwal dan pengaturan TV tersimpan di Cloud.',
+                        deliveredViaNoCors ? 'info' : 'success');
                 }
                 return true;
             } catch (err) {
@@ -2337,7 +2400,6 @@
                 }
                 return false;
             } finally {
-                cloudPushInFlight = false;
                 if (icon) icon.classList.remove('fa-spin');
             }
         }
@@ -2353,16 +2415,17 @@
                 const sep = webAppUrl.includes('?') ? '&' : '?';
                 const resp = await fetch(`${webAppUrl}${sep}action=get_state&_=${Date.now()}`, {
                     redirect: 'follow',
-                    method: 'GET'
+                    method: 'GET',
+                    signal: AbortSignal.timeout(15000)
                 });
                 if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
                 const data = await resp.json();
 
-                if (data && Array.isArray(data.schedules)) {
+                if (data?.status !== 'empty' && Array.isArray(data?.schedules)) {
                     const remoteUpdated = Number(data.updatedAt) || 0;
                     const localUpdated = Number(adminState.cloud?.updatedAt) || 0;
 
-                    if (isManual || remoteUpdated > localUpdated) {
+                    if (remoteUpdated > localUpdated || (isManual && remoteUpdated === localUpdated)) {
                         adminState.schedules = data.schedules;
                         if (data.settings) adminState.settings = { ...adminState.settings, ...data.settings };
                         if (Array.isArray(data.masterTuks) && (data.masterInitialized || data.masterTuks.length > 0)) {
@@ -2378,8 +2441,8 @@
                         renderAdminScheduleView();
                         renderMasterDataViews();
                     }
-                    const now = new Date();
-                    const stamp = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} WIB`;
+                    const now = getWibDate();
+                    const stamp = `${String(now.getUTCHours()).padStart(2, '0')}:${String(now.getUTCMinutes()).padStart(2, '0')}:${String(now.getUTCSeconds()).padStart(2, '0')} WIB`;
                     adminState.cloud.lastSyncLog = `Tersinkron Cloud pukul ${stamp}`;
                     updateCloudSyncUI();
                     if (isManual) showAdminToast('Data Cloud berhasil disinkronkan antar perangkat.', 'success');
@@ -2408,7 +2471,7 @@
 
         function saveCloudWebAppSettings() {
             adminState.cloud.webAppUrl = LOCKED_CLOUD_WEBAPP_URL;
-            adminState.cloud.updatedAt = Date.now();
+            adminState.cloud.updatedAt = Math.max(Date.now(), (Number(adminState.cloud.updatedAt) || 0) + 1);
             saveAdminState(true);
             updateCloudSyncUI();
             pushStateToCloud(false);
@@ -2581,7 +2644,7 @@ function doPost(e) {
                 reportScope: document.getElementById('wa-report-scope')?.value || 'today'
             };
 
-            saveAdminState();
+            saveAdminState(true);
             updateWhatsAppStatusUI();
             showAdminToast('Konfigurasi laporan otomatis WhatsApp berhasil disimpan.', 'success');
         }
@@ -2594,8 +2657,8 @@ function doPost(e) {
                 ? getFilteredAdminSchedules()
                 : allList.filter(item => item.date === todayIso);
 
-            const now = new Date();
-            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB`;
+            const now = getWibDate();
+            const timeStr = `${String(now.getUTCHours()).padStart(2, '0')}:${String(now.getUTCMinutes()).padStart(2, '0')} WIB`;
             const headerDate = formatTanggalDenganHari(todayIso);
 
             let totalAsesi = 0;
@@ -2645,6 +2708,8 @@ function doPost(e) {
             ].join('\n');
         }
 
+        let whatsAppSendInFlight = false;
+
         async function sendWhatsAppDailyReport(isSilent = false, triggerReason = 'Kirim Manual / Tes API') {
             const wa = adminState.whatsapp || {};
             const target = (wa.target || '').trim();
@@ -2660,7 +2725,9 @@ function doPost(e) {
                 return false;
             }
 
+            if (whatsAppSendInFlight) return false;
             const messageText = buildWhatsAppReportMessage(triggerReason);
+            whatsAppSendInFlight = true;
 
             try {
                 let fetchUrl = '';
@@ -2708,11 +2775,11 @@ function doPost(e) {
                     throw new Error(`HTTP ${resp.status} dari server WhatsApp Gateway.`);
                 }
 
-                const now = new Date();
-                const logStamp = `Terkirim ${formatTanggalDenganHari(getRelativeIsoDate(0))} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB (${triggerReason})`;
+                const now = getWibDate();
+                const logStamp = `Terkirim ${formatTanggalDenganHari(getRelativeIsoDate(0))} ${String(now.getUTCHours()).padStart(2, '0')}:${String(now.getUTCMinutes()).padStart(2, '0')} WIB (${triggerReason})`;
                 adminState.whatsapp.lastSentDate = getRelativeIsoDate(0);
                 adminState.whatsapp.lastSentLog = logStamp;
-                saveAdminState();
+                saveAdminState(true);
                 updateWhatsAppStatusUI();
 
                 if (!isSilent) {
@@ -2723,13 +2790,15 @@ function doPost(e) {
                 console.error('WhatsApp API error:', err);
                 const errLog = `Gagal kirim (${err.message || 'Cek koneksi/CORS'})`;
                 adminState.whatsapp.lastSentLog = errLog;
-                saveAdminState();
+                saveAdminState(true);
                 updateWhatsAppStatusUI();
 
                 if (!isSilent) {
                     showAdminToast(`Gagal mengirim ke WhatsApp API: ${err.message}`, 'error');
                 }
                 return false;
+            } finally {
+                whatsAppSendInFlight = false;
             }
         }
 
@@ -2739,14 +2808,12 @@ function doPost(e) {
                 if (wa.autoMode === 'off') return;
                 if (!wa.target || (!wa.token && !wa.endpoint)) return;
 
-                const now = new Date();
-                const currentHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+                const now = getWibDate();
+                const currentHHMM = `${String(now.getUTCHours()).padStart(2, '0')}:${String(now.getUTCMinutes()).padStart(2, '0')}`;
                 const targetHHMM = wa.scheduleTime || '15:30';
                 const todayIso = getRelativeIsoDate(0);
 
                 if (currentHHMM === targetHHMM && wa.lastSentDate !== todayIso) {
-                    adminState.whatsapp.lastSentDate = todayIso;
-                    saveAdminState();
                     sendWhatsAppDailyReport(true, `Jadwal Otomatis ${targetHHMM} WIB`);
                 }
             }, 20000);

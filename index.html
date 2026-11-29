@@ -595,8 +595,9 @@
         /* =====================================================================
            A. KONFIGURASI DEFAULT & STATE APLIKASI
         ===================================================================== */
-        const STORAGE_KEY = 'lsp_display_ujk_v10_tv_only';
-        const LOCKED_CLOUD_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyIBayigfmLDqPfcWAh4TiRJHQELs8iYHhyb-G53qXNxcaBRJnOtNHYJj9lSGg0mCU/exec';
+        const ADMIN_STORAGE_KEY = 'lsp_display_ujk_v10_tv_only';
+        const STORAGE_KEY = 'lsp_display_ujk_v10_tv_preferences';
+        const LOCKED_CLOUD_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbynAEXprD9A4bOnbVtbgPeBX7HWbI2tQpNDRDLBosIY8w8TkRrmkd_GaSwbKX5cPA/exec';
         const STANDARD_START_MINUTES = 8 * 60;       // 08:00 WIB
         const STANDARD_END_MINUTES = (15 * 60) + 23; // 15:23 WIB
 
@@ -606,12 +607,16 @@
             'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
         ];
 
+        function getWibDate() {
+            return new Date(Date.now() + 7 * 60 * 60 * 1000);
+        }
+
         function getRelativeIsoDate(offsetDays = 0) {
-            const d = new Date();
-            d.setDate(d.getDate() + offsetDays);
-            const yyyy = d.getFullYear();
-            const mm = String(d.getMonth() + 1).padStart(2, '0');
-            const dd = String(d.getDate()).padStart(2, '0');
+            const d = getWibDate();
+            d.setUTCDate(d.getUTCDate() + offsetDays);
+            const yyyy = d.getUTCFullYear();
+            const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+            const dd = String(d.getUTCDate()).padStart(2, '0');
             return `${yyyy}-${mm}-${dd}`;
         }
 
@@ -686,11 +691,11 @@
 
         function loadAppState() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
+                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(ADMIN_STORAGE_KEY);
                 if (!raw) return;
                 const parsed = JSON.parse(raw);
                 if (parsed && typeof parsed === 'object') {
-                    if (Array.isArray(parsed.schedules) && parsed.schedules.length > 0) {
+                    if (Array.isArray(parsed.schedules)) {
                         appState.schedules = parsed.schedules;
                     }
                     if (parsed.filter) {
@@ -706,24 +711,40 @@
                         appState.settings = { ...appState.settings, ...parsed.settings };
                     }
                 }
+                if (appState.cloud.webAppUrl !== LOCKED_CLOUD_WEBAPP_URL) appState.cloud.updatedAt = 0;
+                applyLocalAdminState(localStorage.getItem(ADMIN_STORAGE_KEY));
             } catch (err) {
                 console.warn('Gagal memuat state dari localStorage:', err);
             } finally {
                 // Kunci URL Web App Cloud secara permanen di halaman index.html
                 appState.cloud = {
                     ...(appState.cloud || {}),
-                    webAppUrl: LOCKED_CLOUD_WEBAPP_URL
+                    webAppUrl: LOCKED_CLOUD_WEBAPP_URL,
+                    updatedAt: appState.cloud?.webAppUrl === LOCKED_CLOUD_WEBAPP_URL ? appState.cloud.updatedAt : 0
                 };
             }
+        }
+
+        function applyLocalAdminState(raw) {
+            if (!raw) return;
+            const data = JSON.parse(raw);
+            const updatedAt = Number(data?.cloud?.updatedAt) || 0;
+            if (appState.gsheet.url || data?.cloud?.webAppUrl !== LOCKED_CLOUD_WEBAPP_URL ||
+                !Array.isArray(data.schedules) || updatedAt <= appState.cloud.updatedAt) return;
+            appState.schedules = data.schedules;
+            if (data.settings) appState.settings = { ...appState.settings, ...data.settings };
+            appState.cloud.webAppUrl = LOCKED_CLOUD_WEBAPP_URL;
+            appState.cloud.updatedAt = updatedAt;
         }
 
         function initCloudUrlFromQuery() {
             try {
                 const params = new URLSearchParams(window.location.search);
                 if (params.get('cloud')) {
-                    if (window.history && window.history.replaceState) {
-                        window.history.replaceState({}, document.title, window.location.pathname);
-                    }
+                    params.delete('cloud');
+                    const query = params.toString();
+                    window.history.replaceState({}, document.title,
+                        window.location.pathname + (query ? '?' + query : '') + window.location.hash);
                 }
             } catch (e) {
                 console.warn('Gagal membersihkan parameter cloud:', e);
@@ -1047,8 +1068,8 @@
             if (item.date < todayIso) return doneStyle;
             if (item.date > todayIso) return scheduledStyle;
 
-            const now = new Date();
-            const nowMin = (now.getHours() * 60) + now.getMinutes();
+            const now = getWibDate();
+            const nowMin = (now.getUTCHours() * 60) + now.getUTCMinutes();
 
             if (nowMin >= (STANDARD_START_MINUTES - 30) && nowMin < STANDARD_START_MINUTES) {
                 return prepStyle;
@@ -1141,8 +1162,8 @@
         /* =====================================================================
            E2. POPUP KALENDER VISUAL RAMAH REMOTE TV
         ===================================================================== */
-        let tvCalViewYear = new Date().getFullYear();
-        let tvCalViewMonth = new Date().getMonth();
+        let tvCalViewYear = getWibDate().getUTCFullYear();
+        let tvCalViewMonth = getWibDate().getUTCMonth();
         let tvCalFocusedIso = getRelativeIsoDate(0);
 
         function isTvCalendarOpen() {
@@ -1158,7 +1179,7 @@
             tvCalFocusedIso = currentIso;
             const parts = currentIso.split('-');
             if (parts.length === 3) {
-                tvCalViewYear = parseInt(parts[0], 10) || new Date().getFullYear();
+                tvCalViewYear = parseInt(parts[0], 10) || getWibDate().getUTCFullYear();
                 tvCalViewMonth = (parseInt(parts[1], 10) - 1);
             }
 
@@ -1589,6 +1610,7 @@
            H. SINKRONISASI GOOGLE SHEETS (JSONP ANTI-CORS FILE:// & MULTI-FORMAT)
         ===================================================================== */
         let gsheetSyncTimer = null;
+        let syncSourceRevision = 0;
 
         function extractSpreadsheetId(urlOrId) {
             if (!urlOrId) return '';
@@ -1662,6 +1684,12 @@
                 des: 12, desember: 12, dec: 12, december: 12
             };
 
+            function validIso(year, month, day) {
+                const iso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const date = new Date(iso + 'T00:00:00Z');
+                return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === iso ? iso : '';
+            }
+
             for (const cand of candidates) {
                 const str = String(cand).trim();
 
@@ -1670,12 +1698,14 @@
                     const y = gvizMatch[1];
                     const m = String(parseInt(gvizMatch[2], 10) + 1).padStart(2, '0');
                     const d = String(parseInt(gvizMatch[3], 10)).padStart(2, '0');
-                    return `${y}-${m}-${d}`;
+                    const iso = validIso(y, m, d);
+                    if (iso) return iso;
                 }
 
                 const isoMatch = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
                 if (isoMatch) {
-                    return `${isoMatch[1]}-${String(parseInt(isoMatch[2], 10)).padStart(2, '0')}-${String(parseInt(isoMatch[3], 10)).padStart(2, '0')}`;
+                    const iso = validIso(isoMatch[1], isoMatch[2], isoMatch[3]);
+                    if (iso) return iso;
                 }
 
                 const dmyMatch = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
@@ -1686,7 +1716,8 @@
                     if (p1 <= 12 && p2 > 12) {
                         const tmp = p1; p1 = p2; p2 = tmp;
                     }
-                    return `${y}-${String(p2).padStart(2, '0')}-${String(p1).padStart(2, '0')}`;
+                    const iso = validIso(y, p2, p1);
+                    if (iso) return iso;
                 }
 
                 const cleaned = str.replace(/^[a-zA-Z]+,\s*/, '');
@@ -1696,7 +1727,8 @@
                     const monthKey = textMatch[2].toLowerCase();
                     const yearNum = textMatch[3];
                     if (bulanMap[monthKey]) {
-                        return `${yearNum}-${String(bulanMap[monthKey]).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+                        const iso = validIso(yearNum, bulanMap[monthKey], dayNum);
+                        if (iso) return iso;
                     }
                 }
             }
@@ -1742,6 +1774,7 @@
         async function fetchGoogleSheetData(isManual = false) {
             const sheetId = extractSpreadsheetId(appState.gsheet.url);
             if (!sheetId) return;
+            const sourceRevision = syncSourceRevision;
 
             const syncIcon = document.getElementById('icon-manual-sync');
             if (syncIcon) syncIcon.classList.add('fa-spin');
@@ -1848,22 +1881,24 @@
                     throw new Error('Tidak ditemukan baris jadwal valid pada Google Sheets.');
                 }
 
+                if (sourceRevision !== syncSourceRevision) return;
                 appState.schedules = mergedSchedules;
                 if (isManual) appState.currentPage = 1;
                 saveAppState();
                 renderScheduleTable();
                 updateConnectionUI(true, 'Google Sheets Aktif');
 
-                const now = new Date();
+                const now = getWibDate();
                 const syncTimeEl = document.getElementById('last-sync-time');
                 if (syncTimeEl) {
-                    syncTimeEl.textContent = `Sync ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+                    syncTimeEl.textContent = `Sync ${String(now.getUTCHours()).padStart(2, '0')}:${String(now.getUTCMinutes()).padStart(2, '0')}:${String(now.getUTCSeconds()).padStart(2, '0')}`;
                 }
 
                 if (isManual) {
                     showToast(`Berhasil menyinkronkan ${mergedSchedules.length} jadwal TUK dari Google Sheets.`, 'success');
                 }
             } catch (err) {
+                if (sourceRevision !== syncSourceRevision) return;
                 console.error('Google Sheets sync error:', err);
                 updateConnectionUI(false, 'Gagal Sinkronisasi');
                 if (isManual) {
@@ -1874,7 +1909,7 @@
             }
         }
 
-        function startGoogleSheetPolling() {
+        function startGoogleSheetPolling(showFeedback = false) {
             if (gsheetSyncTimer) clearInterval(gsheetSyncTimer);
             const sheetId = extractSpreadsheetId(appState.gsheet.url);
             if (!sheetId) {
@@ -1882,7 +1917,7 @@
                 return;
             }
             const sec = Math.max(5, parseInt(appState.gsheet.syncInterval, 10) || 10);
-            fetchGoogleSheetData(false);
+            fetchGoogleSheetData(showFeedback);
             gsheetSyncTimer = setInterval(() => fetchGoogleSheetData(false), sec * 1000);
         }
 
@@ -1898,31 +1933,35 @@
                 return;
             }
 
+            syncSourceRevision++;
+            if (cloudSyncTimer) clearInterval(cloudSyncTimer);
             appState.gsheet.url = urlVal;
             appState.gsheet.sheetName = nameInput ? nameInput.value.trim() : 'Jadwal_UJK';
             appState.gsheet.syncInterval = intervalInput ? intervalInput.value : '10';
             appState.currentPage = 1;
 
             saveAppState();
-            fetchGoogleSheetData(true);
-            startGoogleSheetPolling();
+            startGoogleSheetPolling(true);
         }
 
         function disconnectGoogleSheet() {
             if (gsheetSyncTimer) clearInterval(gsheetSyncTimer);
+            syncSourceRevision++;
             appState.gsheet.url = '';
-            appState.schedules = [...DEFAULT_SCHEDULES];
+            appState.cloud.updatedAt = 0;
+            applyLocalAdminState(localStorage.getItem(ADMIN_STORAGE_KEY));
             appState.currentPage = 1;
             const urlInput = document.getElementById('gsheet-url-input');
             if (urlInput) urlInput.value = '';
             saveAppState();
             updateConnectionUI(false);
             renderScheduleTable();
-            showToast('Koneksi Google Sheets diputuskan. Kembali ke data contoh.', 'info');
+            startCloudSyncPolling();
+            showToast('Koneksi langsung Google Sheets diputuskan. TV kembali menggunakan Cloud.', 'info');
         }
 
         function manualSyncNow() {
-            if (appState.cloud && (appState.cloud.webAppUrl || '').trim()) {
+            if (!appState.gsheet.url && appState.cloud?.webAppUrl) {
                 pullCloudSyncData(true);
             } else {
                 fetchGoogleSheetData(true);
@@ -1933,10 +1972,13 @@
            H2. SINKRONISASI REAL-TIME LINTAS PERANGKAT DARI HP ADMIN (CLOUD)
         ===================================================================== */
         let cloudSyncTimer = null;
+        let cloudPullInFlight = false;
 
         async function pullCloudSyncData(isManual = false) {
             const webAppUrl = (appState.cloud?.webAppUrl || '').trim();
-            if (!webAppUrl) return;
+            if (!webAppUrl || appState.gsheet.url || cloudPullInFlight) return;
+            const sourceRevision = syncSourceRevision;
+            cloudPullInFlight = true;
 
             const syncIcon = document.getElementById('icon-manual-sync');
             if (syncIcon) syncIcon.classList.add('fa-spin');
@@ -1945,14 +1987,23 @@
                 const sep = webAppUrl.includes('?') ? '&' : '?';
                 const resp = await fetch(`${webAppUrl}${sep}action=get_state&_=${Date.now()}`, {
                     redirect: 'follow',
-                    method: 'GET'
+                    method: 'GET',
+                    signal: AbortSignal.timeout(15000)
                 });
                 if (!resp.ok) {
                     throw new Error(`HTTP ${resp.status} dari Cloud Sync`);
                 }
                 const data = await resp.json();
 
-                if (data && Array.isArray(data.schedules)) {
+                if (sourceRevision !== syncSourceRevision) return;
+                if (data?.status === 'empty') {
+                    updateConnectionUI(false, 'Cloud Belum Berisi Jadwal');
+                    if (isManual) showToast('Cloud belum berisi data jadwal dari Admin.', 'info');
+                    return;
+                }
+                if (!Array.isArray(data?.schedules)) throw new Error('Format data Cloud tidak valid.');
+                const remoteUpdated = Number(data.updatedAt) || 0;
+                if (remoteUpdated > appState.cloud.updatedAt || !appState.cloud.updatedAt) {
                     const prevSnapshot = JSON.stringify({
                         schedules: appState.schedules,
                         settings: appState.settings
@@ -1962,14 +2013,15 @@
                     if (data.settings) {
                         appState.settings = { ...appState.settings, ...data.settings };
                     }
-                    appState.cloud.updatedAt = Number(data.updatedAt) || Date.now();
-                    saveAppState();
+                    const versionChanged = appState.cloud.updatedAt !== remoteUpdated;
+                    appState.cloud.updatedAt = remoteUpdated;
 
                     const nextSnapshot = JSON.stringify({
                         schedules: appState.schedules,
                         settings: appState.settings
                     });
 
+                    if (versionChanged || prevSnapshot !== nextSnapshot) saveAppState();
                     if (prevSnapshot !== nextSnapshot || isManual) {
                         applySettingsToUI();
                         renderScheduleTable(true);
@@ -1977,43 +2029,48 @@
                         checkAutoIsomaScreen();
                     }
 
-                    updateConnectionUI(true, 'Cloud TV Aktif');
-                    const now = new Date();
-                    const syncTimeEl = document.getElementById('last-sync-time');
-                    if (syncTimeEl) {
-                        syncTimeEl.textContent = `Cloud ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-                    }
+                }
+                updateConnectionUI(true, 'Cloud TV Aktif');
+                const now = getWibDate();
+                const syncTimeEl = document.getElementById('last-sync-time');
+                if (syncTimeEl) {
+                    syncTimeEl.textContent = `Cloud ${String(now.getUTCHours()).padStart(2, '0')}:${String(now.getUTCMinutes()).padStart(2, '0')}:${String(now.getUTCSeconds()).padStart(2, '0')}`;
+                }
 
-                    if (isManual) {
-                        showToast(`Berhasil sinkron ${data.schedules.length} jadwal UJK dari Cloud Admin.`, 'success');
-                    }
+                if (isManual) {
+                    showToast(`Berhasil sinkron ${data.schedules.length} jadwal UJK dari Cloud Admin.`, 'success');
                 }
             } catch (err) {
+                if (sourceRevision !== syncSourceRevision) return;
                 console.warn('Cloud sync TV error:', err);
+                updateConnectionUI(false, 'Cloud TV Gagal Terhubung');
                 if (isManual) {
                     showToast(`Gagal sinkronisasi Cloud: ${err.message}`, 'error');
                 }
             } finally {
+                cloudPullInFlight = false;
                 if (syncIcon) syncIcon.classList.remove('fa-spin');
             }
         }
 
-        function startCloudSyncPolling() {
+        function startCloudSyncPolling(showFeedback = false) {
             if (cloudSyncTimer) clearInterval(cloudSyncTimer);
             const webAppUrl = (appState.cloud?.webAppUrl || '').trim();
-            if (!webAppUrl) return;
+            if (!webAppUrl || appState.gsheet.url) return;
 
-            updateConnectionUI(true, 'Cloud TV Aktif');
-            pullCloudSyncData(false);
+            pullCloudSyncData(showFeedback);
             cloudSyncTimer = setInterval(() => pullCloudSyncData(false), 5000);
         }
 
         function connectCloudSyncFromDrawer() {
+            if (appState.gsheet.url) {
+                disconnectGoogleSheet();
+                return;
+            }
             appState.cloud.webAppUrl = LOCKED_CLOUD_WEBAPP_URL;
             saveAppState();
             applySettingsToUI();
-            startCloudSyncPolling();
-            pullCloudSyncData(true);
+            startCloudSyncPolling(true);
         }
 
         function disconnectCloudSyncFromDrawer() {
@@ -2066,21 +2123,21 @@
 
         function startLiveClock() {
             const updateClock = () => {
-                const now = new Date();
+                const now = getWibDate();
                 const dateEl = document.getElementById('live-date');
                 const clockEl = document.getElementById('live-clock');
 
                 if (dateEl) {
-                    const hari = NAMA_HARI_ID[now.getDay()];
-                    const tgl = String(now.getDate()).padStart(2, '0');
-                    const bln = NAMA_BULAN_ID[now.getMonth()];
-                    const thn = now.getFullYear();
+                    const hari = NAMA_HARI_ID[now.getUTCDay()];
+                    const tgl = String(now.getUTCDate()).padStart(2, '0');
+                    const bln = NAMA_BULAN_ID[now.getUTCMonth()];
+                    const thn = now.getUTCFullYear();
                     dateEl.textContent = `${hari}, ${tgl} ${bln} ${thn}`;
                 }
 
-                const hh = String(now.getHours()).padStart(2, '0');
-                const mm = String(now.getMinutes()).padStart(2, '0');
-                const ss = String(now.getSeconds()).padStart(2, '0');
+                const hh = String(now.getUTCHours()).padStart(2, '0');
+                const mm = String(now.getUTCMinutes()).padStart(2, '0');
+                const ss = String(now.getUTCSeconds()).padStart(2, '0');
 
                 if (clockEl) {
                     clockEl.textContent = `${hh}:${mm}:${ss}`;
@@ -2394,8 +2451,8 @@
                 if (isomaManualPreview) {
                     cdEl.textContent = 'Mode Preview Animasi Pixel ISOMA';
                 } else {
-                    const remMin = 59 - now.getMinutes();
-                    const remSec = 59 - now.getSeconds();
+                    const remMin = 59 - now.getUTCMinutes();
+                    const remSec = 59 - now.getUTCSeconds();
                     cdEl.textContent = `Sisa waktu ISOMA: ${String(remMin).padStart(2, '0')} mnt ${String(remSec).padStart(2, '0')} dtk`;
                 }
             }
@@ -2407,8 +2464,8 @@
                 if (!isomaManualPreview) toggleIsomaPixelOverlay(false);
                 return;
             }
-            const now = new Date();
-            const isIsomaHour = now.getHours() === 12;
+            const now = getWibDate();
+            const isIsomaHour = now.getUTCHours() === 12;
             const todayKey = getRelativeIsoDate(0);
 
             if (isIsomaHour && isomaDismissedForToday !== todayKey) {
@@ -2421,8 +2478,8 @@
 
         function dismissIsomaPixelOverlay() {
             isomaManualPreview = false;
-            const now = new Date();
-            if (now.getHours() === 12) {
+            const now = getWibDate();
+            if (now.getUTCHours() === 12) {
                 isomaDismissedForToday = getRelativeIsoDate(0);
             }
             toggleIsomaPixelOverlay(false);
@@ -2436,12 +2493,12 @@
                 if (asPreview) isomaManualPreview = true;
                 overlay.classList.remove('hidden');
                 updateIsomaAudioButtonUI();
-                const now = new Date();
+                const now = getWibDate();
                 updateIsomaClockAndCountdown(
                     now,
-                    String(now.getHours()).padStart(2, '0'),
-                    String(now.getMinutes()).padStart(2, '0'),
-                    String(now.getSeconds()).padStart(2, '0')
+                    String(now.getUTCHours()).padStart(2, '0'),
+                    String(now.getUTCMinutes()).padStart(2, '0'),
+                    String(now.getUTCSeconds()).padStart(2, '0')
                 );
                 startIsomaPixelAnimation();
                 startIsomaAmbientAudio();
@@ -2859,8 +2916,14 @@
            K. INISIALISASI SAAT HALAMAN SELESAI DIMUAT & SINKRON ANTAR-TAB
         ===================================================================== */
         window.addEventListener('storage', (e) => {
-            if (e.key === STORAGE_KEY) {
+            if (e.key === STORAGE_KEY || e.key === ADMIN_STORAGE_KEY) {
+                const previousSource = JSON.stringify(appState.gsheet);
                 loadAppState();
+                if (previousSource !== JSON.stringify(appState.gsheet)) {
+                    syncSourceRevision++;
+                    startGoogleSheetPolling();
+                    startCloudSyncPolling();
+                }
                 applySettingsToUI();
                 renderScheduleTable(false);
                 startAutoPagination();
